@@ -73,6 +73,12 @@ cd paper
 latexmk -xelatex main.tex
 ```
 
+A built copy is committed as `paper/flip-ncp.pdf`. The `Paper` workflow
+(`.github/workflows/paper.yml`) rebuilds it on every push and uploads it as a
+workflow artifact; for a tag `v*` it also attaches the PDF to the GitHub
+release. The `Lean` workflow builds `lean/` and fails if an axiom check reports
+`sorry`.
+
 **Lean.** With [elan](https://github.com/leanprover/elan) installed:
 
 ```bash

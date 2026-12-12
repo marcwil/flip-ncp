@@ -26,6 +26,7 @@ __pycache__/
 scripts/hardness/lp
 scripts/hardness/lpf
 scripts/forced-counter/bfs
+scripts/lock-any-start/lpk
 
 # Instance files written by scripts/forced-counter/fc.py and big.py
 scripts/forced-counter/inst.txt

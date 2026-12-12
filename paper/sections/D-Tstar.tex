@@ -155,9 +155,17 @@ Adding the three counts gives the first inequality of (c). The second is
 \end{proof}
 
 We also checked \cref{lem:Tstar-lock} by exhaustive search over all starts and
-all runs on about two thousand small instances, for a variant in which the
-counter's couplings and fields are multiplied by \(n_0\), which makes
-\eqref{eq:Tstar-lam} unnecessary but changes nothing else in the proof. The script for this check is not included.
+all runs, on 2065 small instances with \(n_0\le7\), every \(k\le n_0\) and
+\(N'\le3\). For each instance the check computes \(L_t(S)\), \(\Lambda(S)\),
+\(\Lambda(D)\) and, for each of the three kinds of vertices, the largest
+number of flips of that kind in a run from any start. Of these instances,
+988 are \(S\) as stated, all satisfying \eqref{eq:Tstar-lam}; the other 1077
+are a variant in which the counter's couplings and fields are multiplied by
+\(n_0\), which makes \eqref{eq:Tstar-lam} unnecessary but changes nothing
+else in the proof. No instance violates (a), (b), (c) or the three bounds
+per kind of vertex, and \(\lambda_j\ge k\) holds in all 988 instances of
+\(S\) as stated. The script is in
+\texttt{scripts/lock-any-start/} of the repository of this write-up.
 
 \subsection{The reduction}\label{sec:Tstar:reduction}
 

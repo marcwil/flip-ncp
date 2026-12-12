@@ -1,0 +1,36 @@
+counter D_N' (gen.py, field form):
+  N'=1: |D|=4 L_allminus1(D)=2 (>= 2) Lambda(D)=2 (<= 20) min lambda_j=2 (>= 2)  OK
+  N'=2: |D|=8 L_allminus1(D)=8 (>= 6) Lambda(D)=10 (<= 40) min lambda_j=6 (>= 6)  OK
+  N'=3: |D|=12 L_allminus1(D)=22 (>= 14) Lambda(D)=26 (<= 80) min lambda_j=18 (>= 18)  OK
+
+[unscaled, eq:Tstar-lam holds] instances: 988
+  (a) L_t<=n0              tested   455  violations   0  slack min    1 max     5
+  (b) L_t>=2^(N'+1)        tested   533  violations   0  slack min    0 max    12
+  (c) Lambda bound         tested   988  violations   0  slack min    2 max    86
+  (c) second ineq          tested   988  violations   0  slack min   18 max    54
+  selection<=n0+2m0        tested   988  violations   0  slack min    0 max    38
+  gate<=n0+2m0+2           tested   988  violations   0  slack min    1 max    45
+  counter<=4N'+Lambda(D)   tested   988  violations   0  slack min    0 max     2
+  lambda_j>=k              tested   988  violations   0  slack min    0 max    17
+[scaled by n0] instances: 1077
+  (a) L_t<=n0              tested   500  violations   0  slack min    1 max     5
+  (b) L_t>=2^(N'+1)        tested   577  violations   0  slack min    0 max    12
+  (c) Lambda bound         tested  1077  violations   0  slack min    2 max    82
+  (c) second ineq          tested  1077  violations   0  slack min   18 max    54
+  selection<=n0+2m0        tested  1077  violations   0  slack min    0 max    36
+  gate<=n0+2m0+2           tested  1077  violations   0  slack min    1 max    43
+  counter<=4N'+Lambda(D)   tested  1077  violations   0  slack min    0 max     2
+total instances checked against lem:Tstar-lock: 2065
+total violations: 0
+
+[unscaled, eq:Tstar-lam fails (not claimed)] instances: 169
+  (a) L_t<=n0              tested    83  violations   0  slack min    1 max     5
+  (b) L_t>=2^(N'+1)        tested    86  violations   0  slack min    0 max     6
+  (c) Lambda bound         tested   169  violations   0  slack min    2 max    82
+  (c) second ineq          tested   169  violations   0  slack min   18 max    30
+  selection<=n0+2m0        tested   169  violations   0  slack min    0 max    36
+  gate<=n0+2m0+2           tested   169  violations   0  slack min    2 max    43
+  counter<=4N'+Lambda(D)   tested   169  violations  14  slack min   -2 max     2
+  lambda_j>=k              tested   169  violations  83  slack min   -5 max     5
+  first violation of lambda_j>=k: {'n0': 3, 'edges': [], 'k': 3, 'Np': 1, 'scale': 1, 'alpha': 3, 'Lt': 6, 'Lam': 12, 'sel': 3, 'gate': 3, 'ctr': 6, 'LamD': 2}
+  first violation of counter<=4N'+Lambda(D): {'n0': 6, 'edges': [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 5), (2, 3), (2, 4), (3, 4), (3, 5)], 'k': 6, 'Np': 1, 'scale': 1, 'alpha': 2, 'Lt': 2, 'Lam': 16, 'sel': 6, 'gate': 4, 'ctr': 8, 'LamD': 2}

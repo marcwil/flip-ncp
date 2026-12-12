@@ -8,13 +8,14 @@ are to the paper in `../paper/` by section and by LaTeX label, so they can be fo
 ## Requirements
 
 * Python 3 (tested with 3.14). Only `forced-counter-independent/` needs NumPy.
-* A C compiler for three small solvers. Compile them in their own folder before running
-  the scripts that call them; the scripts call them as `./lpf` and `./bfs`, so run those
+* A C compiler for four small solvers. Compile them in their own folder before running
+  the scripts that call them; the scripts call them as `./lpf`, `./bfs` and `./lpk`, so run those
   scripts from the folder they are in.
 
   ```bash
   cd hardness       && cc -O2 -o lpf lpf.c && cc -O2 -o lp lp.c
   cd ../forced-counter && cc -O2 -o bfs bfs.c
+  cd ../lock-any-start && cc -O2 -o lpk lpk.c
   ```
 
 ## `hardness/`: amplifier, lock and counter (Section 5, Appendix C)
@@ -63,6 +64,22 @@ alone. All scripts need NumPy and can be run from any folder.
 | `bfs.py` | The first version of `bfs2.py`. It also counts, as "closure-violations", two invariants that the paper does not claim (a flip of `z_i` that does not increase the counter by exactly one, and a `z_i` that falls); these counts are nonzero. The `agree`/`bad` counts are the check of `prop:fc`. Usage: `python3 bfs.py SEED TRIALS`. | `prop:fc` |
 | `fc_mut.py`, `rules_mut.py` | Mutation test: `fc_mut.py` changes one field of the construction by one, and `rules_mut.py` runs `rules.py` on it. It should report violations, which shows that the check can fail. Usage: `python3 rules_mut.py SEED TRIALS`. | |
 
+## `lock-any-start/`: the Independent Set lock from every start (Appendix D)
+
+| Script | What it does | Paper claim |
+|---|---|---|
+| `check_lock.py` | Builds the lock `S = S(G0, k, N')` of App. D (selection vertices, gate `g*`, counter `D_{N'}` in field form `J = -w`, `h = 0`) and computes, by longest-path DP over all `2^|S|` states, `L_t(S)`, `Λ(S)`, `Λ(D)` and, for each kind of vertex (selection, gate, counter), the largest number of flips of that kind in a run from any start. Compares them with parts (a)–(c), the three bounds per kind in the proof of (c), and `λ_j ≥ k`. Instances: random graphs `G0` with `n0 ≤ 7` (all labelled graphs for `n0 ≤ 3`), every `k ≤ n0`, `N' ≤ 3`, fixed seeds. Two variants: `S` as stated, only where `eq:Tstar-lam` holds, and `S` with the counter block (couplings in `D`, `J_{g* j}`, `h_j`, and `Σ λ_j` in `h_{g*}`) multiplied by `n0`. It also runs, and reports separately, unscaled instances that violate `eq:Tstar-lam`; the lemma claims nothing for them. The counter is `gen.build(N', 1)` imported from `../hardness/gen.py`; the script first checks it against a re-implementation of the construction of `lem:counter`, and checks the weight bound, the run from all `-1` and `Λ(D) ≤ 10·2^{N'}`. Usage: `python3 check_lock.py [--quick]`. Calls `./lpk`. | `lem:Tstar-lock` |
+| `lpk.c` | Longest improving run of a field instance over all starts and from all `-1`, and the largest number of flips of each vertex kind, by memoised search on the hypercube (reports a cycle if one is found). Reads `n`, the kinds, `h` and the matrix `J` from stdin. | |
+| `full_output.txt` | Output of the full run. | |
+
+The full run checks 2065 instances (988 unscaled, 1077 scaled) and takes about one minute;
+`--quick` (`N' ≤ 2`, fewer graphs) takes under a second. Result: no violation of any
+claim, in either variant. The minimum slack is `0` for (b), for the selection bound and for
+the counter bound, `1` for (a) and the gate bound, and `2` for (c). On the 169 unscaled
+instances outside `eq:Tstar-lam`, `λ_j ≥ k` fails 83 times and the counter bound
+`4N' + Λ(D)` fails 14 times (by at most 2), so there the hypothesis is needed; this also shows
+that the check can fail.
+
 ## Smallest settings
 
 Each of the following finishes in a few seconds:
@@ -84,4 +101,6 @@ cd ../forced-counter-independent
 python3 rules.py 1 3
 python3 bfs2.py 1 5
 python3 rules_mut.py 1 3
+cd ../lock-any-start
+python3 check_lock.py --quick
 ```
