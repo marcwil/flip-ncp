@@ -1,0 +1,23 @@
+\begin{abstract}
+FLIP, the local search for Max-Cut that moves one vertex at a time while
+the cut improves, has quasi-polynomial smoothed complexity by a result of
+Chen, Guo, Vlatakis-Gkaragkounis, Yannakakis and Zhang. We recast this
+result as a no-coincidence principle in the sense of the computational
+no-coincidence conjecture of the Alignment Research Center. An
+exceptionally long run always contains a short block of improving flips
+with tiny total gain, which a verifier checks quickly, and on random
+weights such blocks almost never exist. We then ask how hard the two
+properties are to decide. Deciding whether some run reaches a threshold
+that is part of the input and written in binary, so that it may be
+exponential, is PSPACE-complete, even with a constant-factor gap. This
+assumes a cited theorem of Tscheuschner together with our modification of
+it, which is checked on paper only; without the citation, the gap problem
+is NP-hard. At the principle's own, quasi-polynomial threshold the gap
+problem is still NP-hard, while PSPACE-hardness there is implausible,
+and membership in NP would give unexpectedly fast nondeterministic
+refutations of unsatisfiable formulas. Deciding whether a slow block exists is
+NP-complete, and on random weights it can be refuted efficiently on graphs
+of low degree; dense graphs remain open. We also give a finite-bit version
+of the principle, bounds on run lengths for random weights, and a
+discussion of other local-search problems.
+\end{abstract}

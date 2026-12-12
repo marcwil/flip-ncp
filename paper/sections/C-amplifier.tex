@@ -1,0 +1,470 @@
+\section{The amplifier lemma and the one-start lemma}\label{app:amplifier}
+
+This appendix gives the parts of \cref{sec:P} that the main text leaves
+out. It first writes out the weights of the amplifier \(A_N(S)\)
+(\cref{sec:amp:weights}) and proves \cref{lem:amplifier}
+(\cref{sec:amp:rules,sec:amp:after,sec:amp:switch,sec:amp:count}). It then
+derives the one-start lemma, \cref{lem:enforcing}, from the cited
+statements (\cref{app:enforcing}).
+
+We use the construction of \(A_N(S)\) from \cref{sec:P:amplifier}: the
+levels with switches \(x_i,y_i,z_i\), the pulls \(\theta_i\) and
+\(\Theta_{>i}=\sum_{k>i}\theta_k\), the weight \(M_i\) of the up vertices
+below level \(i\), and the proper states \(\pi_0,\dots,\pi_3\). Recall that
+\(\Theta_{>i}\) is even and lies in \([-4N,4N]\), and that \(M_i=0\) exactly
+when the part below level \(i\) is at rest: the base is at \(t\) and every
+lower switch is down.
+
+After the weights, the proof of \cref{lem:amplifier} has five steps:
+local rules for each vertex (\cref{sec:amp:rules}); the behaviour of levels after the first time at
+which all levels are off (\cref{sec:amp:after}); a bound on switch flips
+from any start (\cref{sec:amp:switch}); the final count; and the lower
+bound (\cref{sec:amp:count}). A \emph{stay} of a level in a state is a
+maximal time interval during which the level is in that state.
+
+\subsection{The weights}\label{sec:amp:weights}
+
+We build the levels from the bottom; level \(i\) uses only quantities of
+lower levels. Let \(\omega_j=|h_j|+\sum_u|J_{uj}|\) for a base vertex \(j\),
+put \(q=2N+1\) and \(\mu_i=q^{N-i}\), and let \(\mathrm{Low}_i\) be the set
+of base vertices and switches of levels below \(i\). Level \(i\) is joined
+to a lower vertex \(j\) by
+\[
+  J_{x_ij}=J_{y_ij}=-\rho^i_j,\qquad J_{z_ij}=+2\rho^i_j ,
+\]
+so that its total contribution to \(\phi_j\) is \(-\rho^i_j\theta_i\). The
+weights \(\rho^i_j\) are as follows.
+\begin{itemize}
+\item For a base vertex \(j\),
+  \(\rho^i_j=\omega_j+4\sum_{l<i}\rho^l_j+q^N\). Then level \(i\), when on,
+  outweighs \(S\) and all lower levels at \(j\); this gives the base rule.
+\item For a switch \(s\), the weight \(\rho^k_s\) is the same for every
+  higher level \(k\); we call it the \emph{pull weight} \(\kappa_s\) of \(s\). Once
+  the levels below \(i\) are built, let
+  \(H_i=\sum_{j\in\mathrm{Low}_i}\rho^i_j\), the largest pull that the part
+  below can exert on a switch of level \(i\). The pull weights of the
+  switches of level \(i\) are
+  \[
+    \kappa_{x_i}=\max(H_i+1,\,q^N),\qquad \kappa_{y_i}=\mu_i,\qquad
+    \kappa_{z_i}=\max(2H_i+1,\,q^N).
+  \]
+  These are large enough that a higher level that is on overrides the part
+  below at \(x_i\) and \(z_i\). The pull weight \(\mu_i\) of \(y_i\) is a power of
+  \(q\), and every lower vertex \(j\) has \(\rho^i_j\ge q\mu_i\); so if the
+  part below is not at rest, then \(M_i\ge q\mu_i\), which beats any pull
+  \(\le(4N+1)\mu_i\) from above. This is what makes the reset check exact.
+\end{itemize}
+Inside level \(i\), with \(\kappa_x,\kappa_y,\kappa_z\) its own three pull weights
+and \(H=H_i\),
+\[
+  J_{x_iy_i}=J^{xy}:=2N\kappa_x+1,\qquad
+  J_{y_iz_i}=J^{yz}:=\max\bigl(2H+2N\kappa_z,\ J^{xy}+H+2N\kappa_y\bigr)+1,
+\]
+\[
+  h_{x_i}=J^{xy}+H+1,\qquad h_{y_i}=J^{yz}-J^{xy}-H+\mu_i,\qquad
+  h_{z_i}=2H+1-J^{yz}.
+\]
+Here \(J^{xy}\) is large enough that \(x_i\) follows an up \(y_i\) whatever
+the pull from above, and \(J^{yz}\) is large enough that an up \(z_i\) holds
+\(y_i\) up and a down \(y_i\) holds \(z_i\) down. The fields set the
+thresholds in (Rx)--(Rz). There are no other couplings. The values \(H_i\)
+grow by a constant factor per level and only the couplings inside a level
+carry an extra factor \(O(N)\), so all weights have
+\(O(N\log N+\log|S|+\log\max_j\omega_j)\) bits.
+
+\subsection{Local rules}\label{sec:amp:rules}
+
+The first step checks that the weights realize the rules (Rx)--(Rz) and the
+base rule of \cref{sec:P:amplifier}. After that, only signs and the
+condition \(M_i=0\) matter.
+
+\begin{claim}\label{cl:switch-rules}
+In every state, for every level \(i\), the switches of level \(i\) obey
+(Rx), (Ry) and (Rz). The local field of a switch is never \(0\).
+\end{claim}
+
+\begin{proof}
+Write \(\Theta=\Theta_{>i}\), \(M=M_i\) and \(H=H_i\). The lower vertices
+contribute \(H-2M\) to \(\phi_{x_i}\) and \(\phi_{y_i}\), and \(4M-2H\) to
+\(\phi_{z_i}\). A higher level \(k\) contributes \(-\kappa_s\theta_k\) to the
+field of a switch \(s\) of level \(i\), in total \(-\kappa_s\Theta\). With the
+fields \(h\) this gives
+\begin{align*}
+  \phi_{x_i}&=2H+1-2M+J^{xy}(1+\sigma(y_i))-\kappa_x\Theta,\\
+  \phi_{y_i}&=\mu_i-2M-J^{xy}(1-\sigma(x_i))+J^{yz}(1+\sigma(z_i))-\mu_i\Theta,\\
+  \phi_{z_i}&=1+4M-J^{yz}(1-\sigma(y_i))-\kappa_z\Theta .
+\end{align*}
+We use \(0\le M\le H\) and \(|\Theta|\le4N\).
+
+(Rx) If \(y_i\) is up, then \(\phi_{x_i}\ge1+2J^{xy}-4N\kappa_x=3\). If \(y_i\) is
+down and \(\Theta\le0\), then \(\phi_{x_i}\ge2H+1-2M\ge1\). If \(y_i\) is down
+and \(\Theta\ge2\), then \(\phi_{x_i}\le2H+1-2\kappa_x\le-1\), since
+\(\kappa_x\ge H+1\).
+
+(Ry) If \(z_i\) is up, then
+\(\phi_{y_i}\ge\mu_i-2H-2J^{xy}+2J^{yz}-4N\mu_i\ge\mu_i+2\), because
+\(J^{yz}\ge J^{xy}+H+2N\mu_i+1\). If \(z_i\) and \(x_i\) are down, then
+\(\phi_{y_i}\le(4N+1)\mu_i-2J^{xy}<0\), because
+\((4N+1)\mu_i<2q^N\le2\kappa_x<2J^{xy}\) (recall \(q=2N+1\), so
+\(4N+1<2q\)). If \(z_i\) is down and \(x_i\) is up, then
+\(\phi_{y_i}=\mu_i(1-\Theta)-2M\). For \(M=0\) this is positive when
+\(\Theta\le0\) and negative when \(\Theta\ge2\). For \(M>0\) we have
+\(M\ge q\mu_i\), because every lower weight is at least \(q\mu_i\): a lower
+\(y_l\) has weight \(q^{N-l}\ge q\cdot q^{N-i}\), and all other lower weights
+are at least \(q^N\). Then \(\phi_{y_i}\le(4N+1)\mu_i-2q\mu_i=-\mu_i<0\).
+
+(Rz) If \(y_i\) is up, then \(\phi_{z_i}=1+4M-\kappa_z\Theta\), which is at least
+\(1\) for \(\Theta\le0\) and at most \(1+4H-2\kappa_z\le-1\) for \(\Theta\ge2\),
+since \(\kappa_z\ge2H+1\). If \(y_i\) is down, then
+\(\phi_{z_i}\le1+4H-2J^{yz}+4N\kappa_z\le-1\), because
+\(J^{yz}\ge2H+2N\kappa_z+1\).
+
+In every case the field is nonzero.
+\end{proof}
+
+\begin{claim}\label{cl:base-rule}
+Let \(j\) be a base vertex. If every level is off, then \(\phi_j\) equals the
+local field of \(j\) in \(S\) alone (the base is \emph{free}). Otherwise let
+\(k\) be the highest level with \(\theta_k\ne0\); then \(j\) prefers \(-1\) if
+\(\theta_k>0\) and \(+1\) if \(\theta_k<0\).
+\end{claim}
+
+\begin{proof}
+We have \(\phi_j=\phi^S_j-\sum_i\rho^i_j\theta_i\), and
+\(|\rho^k_j\theta_k|\ge2\rho^k_j>\omega_j+4\sum_{l<k}\rho^l_j\ge
+|\phi^S_j|+\bigl|\sum_{l<k}\rho^l_j\theta_l\bigr|\).
+\end{proof}
+
+From now on the proof uses only \cref{cl:switch-rules,cl:base-rule}. A
+switch may flip exactly when it is not on its preferred side, and a base
+vertex as the base rule allows. In particular a proper level moves by the
+six moves \(U_1,U_2,U_3,\bar U_1,\bar U_2,\bar U_3\) listed in
+\cref{sec:P:amplifier}, and by nothing else:
+
+\begin{claim}\label{cl:proper-closed}
+A proper level stays proper forever, and the six moves are its only moves.
+In particular a proper level always has \(\theta_i\in\{0,2,4\}\).
+\end{claim}
+
+\begin{proof}
+Check the three switches in each \(\pi_r\), using (Rx)--(Rz). In \(\pi_0\),
+\(y_i\) can rise only if \(z_i\) or \(x_i\) is up, and \(z_i\) only if \(y_i\) is
+up, so only \(x_i\) can flip. In \(\pi_1\), \(z_i\) cannot rise, and the flips
+of \(x_i\) and \(y_i\) lead to \(\pi_0\) and \(\pi_2\). In \(\pi_2\), \(x_i\)
+prefers \(+1\) because \(y_i\) is up, and the flips of \(y_i\) and \(z_i\) lead
+to \(\pi_1\) and \(\pi_3\). In \(\pi_3\), \(x_i\) and \(y_i\) prefer \(+1\), so
+only \(z_i\) can flip.
+\end{proof}
+
+\subsection{After the first all-off time}\label{sec:amp:after}
+
+Fix a run, and let \(\tau_0\) be the first time at which every level is off
+(possibly \(\tau_0=0\); possibly it never comes). The goal of this step is
+\cref{cl:free-periods}: after \(\tau_0\), every free period except the first
+starts with the base at \(t\), and there are at most \(2^N\) free periods.
+
+Every garbage state is on, so before \(\tau_0\) some level is on and, by
+\cref{cl:base-rule}, the base is never free. At \(\tau_0\) every level is in
+\(\pi_0\) or \(\pi_3\), so \cref{cl:proper-closed} gives:
+\begin{quote}
+(\(\star\)) From \(\tau_0\) on, all levels are proper, all \(\theta_i\ge0\)
+and all \(\Theta_{>i}\ge0\). The up-moves of level \(i\) happen only when
+\(\Theta_{>i}=0\), that is, when all higher levels are off. Every stay of a
+level in \(\pi_2\) after \(\tau_0\) begins with \(U_2\) or with \(\bar U_3\),
+since these are the only moves into \(\pi_2\).
+\end{quote}
+Until the end of this subsection we consider only times after \(\tau_0\).
+The next claim says that a level that has passed the reset check keeps
+everything below it at rest.
+
+\begin{claim}[freeze]\label{cl:freeze}
+If level \(i\) enters \(\pi_2\) by \(U_2\) at time \(s\) and stays in \(\pi_2\)
+until time \(s'\), then throughout \([s,s']\) the base is at \(t\) and all
+lower levels are in \(\pi_0\).
+\end{claim}
+
+\begin{proof}
+At time \(s\), \(M_i=0\). While level \(i\) is in \(\pi_2\), \(\theta_i=4\),
+so \(\Theta_{>l}\ge4\) for every lower level \(l\) by (\(\star\)), and a lower
+level in \(\pi_0\) cannot move, since \(U_1\) needs \(\Theta_{>l}\le0\). The
+highest level that is on is \(i\) or higher and has \(\theta>0\) by
+(\(\star\)), so by \cref{cl:base-rule} base vertices can only flip to \(-1\);
+at \(t\), none can.
+\end{proof}
+
+A level can also re-enter \(\pi_2\) from above, by \(\bar U_3\), without
+passing the reset check. The next claim shows that such a level never
+completes the up-cycle from there. The idea is this. A stale level \(i\)
+can only complete the up-cycle after some higher level \(k\) has turned off
+by \(U_3\). That release of level \(k\) comes either from a stale stay of
+level \(k\), which is excluded by induction, or from a reset check of level
+\(k\), which would have required level \(i\) to be in \(\pi_0\).
+
+\begin{claim}[no stale release]\label{cl:no-stale}
+There are no times \(s_a<s_b\) such that level \(i\) makes \(\bar U_3\) at
+\(s_a\), stays in \(\pi_2\) on \([s_a,s_b]\), and \(\Theta_{>i}(s_b)=0\).
+\end{claim}
+
+\begin{proof}
+By downward induction on \(i\). For \(i=N\), \(\Theta_{>N}\equiv0\) and
+\(\bar U_3\) never happens. Let \(i<N\) and suppose such times exist. Then
+\(\Theta_{>i}(s_a)\ge2\), since \(\bar U_3\) needs it. Let \(Z\in(s_a,s_b]\) be
+the last flip that takes \(\Theta_{>i}\) from a positive value to \(0\). It
+is a flip at some level \(k>i\) that takes \(\theta_k\) from positive to
+\(0\). Right after \(Z\) we have \(\Theta_{>i}=0\), and all \(\theta\) are
+nonnegative by (\(\star\)); so all levels above \(k\) are off, and
+\(\Theta_{>k}=0\) at \(Z\). The moves that take \(\theta_k\) to \(0\) are
+\(\bar U_1\) and \(U_3\), and \(\bar U_1\) needs \(\Theta_{>k}\ge2\). So \(Z\) is
+a \(U_3\), and level \(k\) is in \(\pi_2\) just before \(Z\). Let \(s_k<Z\) be
+the start of this stay of level \(k\) in \(\pi_2\). By (\(\star\)) it begins
+with \(\bar U_3\) or with \(U_2\).
+\begin{itemize}
+\item If it begins with \(\bar U_3\), the times \(s_k<Z\) contradict the claim
+  for level \(k\).
+\item If it begins with \(U_2\), then \(M_k(s_k)=0\), so level \(i\) is in
+  \(\pi_0\) at \(s_k\). This is impossible if \(s_k>s_a\), since level \(i\)
+  is in \(\pi_2\) on \([s_a,s_b]\). If \(s_k<s_a\), then \(\theta_k=4\) on
+  \([s_k,s_a]\), so \(\Theta_{>i}\ge4\) and level \(i\) makes no up-move
+  there; but it is in \(\pi_0\) at \(s_k\) and in \(\pi_3\) just before
+  \(s_a\).
+\end{itemize}
+Both cases are contradictions.
+\end{proof}
+
+Together, \cref{cl:freeze,cl:no-stale} give the fact that the count needs.
+
+\begin{claim}\label{cl:U3-reset}
+Every \(U_3\) after \(\tau_0\) is made by a level \(i\) whose stay in \(\pi_2\)
+began with \(U_2\). At the moment of this \(U_3\), the base is at \(t\), all
+lower levels are in \(\pi_0\), and all higher levels are off.
+\end{claim}
+
+\begin{proof}
+The move \(U_3\) needs \(\Theta_{>i}=0\), so by (\(\star\)) all higher levels
+are off. A stay begun by \(\bar U_3\) is excluded by \cref{cl:no-stale}. So
+the stay began with \(U_2\), and \cref{cl:freeze} gives the rest.
+\end{proof}
+
+\begin{claim}\label{cl:free-periods}
+After \(\tau_0\), every free period except the one that begins at \(\tau_0\)
+begins with the base at \(t\). Level \(i\) makes at most \(2^{N-i}\) moves
+\(U_3\), and there are at most \(2^N\) free periods.
+\end{claim}
+
+\begin{proof}
+A free period after \(\tau_0\) begins when the last level that is on becomes
+off. As in the proof of \cref{cl:no-stale}, this flip is a \(U_3\), because a
+\(\bar U_1\) needs another level to be on. By \cref{cl:U3-reset} the base is
+at \(t\). Conversely, every \(U_3\) after \(\tau_0\) leaves all levels off, so
+each \(U_3\) starts exactly one free period.
+
+Let \(R_i\) be the number of moves \(U_3\) of level \(i\), and let \(c_i\) be
+the number of maximal time intervals on which \(\Theta_{>i}=0\). Between two
+moves \(U_3\) of level \(i\) there is a \(\bar U_3\), which needs
+\(\Theta_{>i}\ge2\); so \(R_i\le c_i\). Every return of \(\Theta_{>i}\) to \(0\)
+is a \(U_3\) of a higher level, so \(c_i\le1+\sum_{k>i}R_k\). Since
+\(R_N\le c_N=1\), induction gives
+\(R_i\le1+\sum_{k>i}2^{N-k}=2^{N-i}\). Each free period begins at \(\tau_0\)
+or with a \(U_3\), so there are at most \(1+\sum_iR_i=2^N\) of them.
+\end{proof}
+
+This finishes the analysis after \(\tau_0\).
+
+\subsection{Switch flips from any start}\label{sec:amp:switch}
+
+It remains to bound the switch flips over the whole run, including the
+time before \(\tau_0\), when levels may be in garbage states and
+(\(\star\)) does not hold. A \emph{window} of level \(i\) is a maximal time
+interval in which no switch of a higher level flips. Within a window,
+\(\Theta_{>i}\) is constant, and so are the states of all higher levels.
+
+\begin{claim}\label{cl:window}
+In one window, the switches of level \(i\) flip at most \(6\) times.
+\end{claim}
+
+\begin{proof}
+Write \(\Theta=\Theta_{>i}\) and \(x,y,z\) for the switches of level \(i\).
+
+\emph{Case \(\Theta\ge2\).} By \cref{cl:switch-rules}, \(x\) prefers \(+1\)
+iff \(y\) is up, \(y\) prefers \(+1\) iff \(z\) is up, and \(z\) prefers
+\(-1\). So \(z\) flips at most once, down. While \(z\) is up, \(y\) can only
+rise; afterwards it can only fall; so \(y\) flips at most twice. Each flip
+of \(x\) makes \(x\) agree with \(y\), so \(x\) flips at most \(1+2=3\) times.
+The total is at most \(6\).
+
+\emph{Case \(\Theta\le0\).} Now \(x\) prefers \(+1\), so \(x\) flips at most
+once. Further, \(z\) prefers \(+1\) iff \(y\) is up, and \(y\) prefers \(+1\)
+iff \(z\) is up or (\(x\) is up and \(M_i=0\)). Once \(y\) and \(z\) are both
+up they stay up for the rest of the window. So \(z\) flips at most twice:
+down from \((y,z)=(-,+)\), then up from \((+,-)\), after which both stay. A
+rise of \(y\) happens either because \(z\) is up (then both stay up, so it is
+the last flip of \(y\)) or by the reset check (\(z\) down, \(x\) up,
+\(M_i=0\)). A fall of \(y\) needs \(z\) down.
+
+The key point is that the reset check cannot fire and then fire again in
+one window. Suppose it fires at time \(s_0\) and \(y\) falls again at a later
+time \(s_1\) of the same window. We show that \(M_i>0\) from \(s_1\) to the
+end of the window. At \(s_0\), \(M_i=0\), so the base is at \(t\) and all
+lower levels are in \(\pi_0\); by \cref{cl:proper-closed} they stay proper.
+On \([s_0,s_1)\) level \(i\) is \((+,+,-)\), so \(\theta_i=4\); and \(y\) falls
+at \(s_1\) with \(z\) down and \(\Theta\le0\), so \(M_i>0\) at \(s_1\). There
+are two cases.
+\begin{itemize}
+\item \emph{The base is not at \(t\) at time \(s_1\).} Then some base vertex
+  rose during \((s_0,s_1)\), while \(\theta_i=4\). By \cref{cl:base-rule} the
+  highest level that was on had negative \(\theta\). It is not level \(i\),
+  which has \(\theta_i>0\), and not a lower level, which lies below level
+  \(i\); so it is a level \(k>i\). Its state does not change during the
+  window. So for the rest of the window base vertices can only rise, and
+  the base never returns to \(t\).
+\item \emph{The base is at \(t\) at time \(s_1\), and some lower switch is
+  up.} A lower level \(l\) in \(\pi_0\) can move only by \(U_1\), which needs
+  \(\Theta_{>l}=\Theta+\theta_i+\sum_{l<m<i}\theta_m\le0\). The last sum is
+  nonnegative, because the lower levels are proper, and \(\theta_i=4\) on
+  \([s_0,s_1)\); so \(\Theta\le-4\). Suppose \(M_i=0\) again later in the
+  window, and consider the last flip of a lower switch before that time.
+  Just before it, exactly one lower switch is up, so one lower level is in
+  \(\pi_1\), all others are in \(\pi_0\), and the flip is \(\bar U_1\). This
+  needs \(\Theta+\theta_i\ge2\). But \(\theta_i\le4\) and \(\Theta\le-4\), a
+  contradiction.
+\end{itemize}
+After such a fall, \(z\) and \(y\) are both down and \(M_i>0\), so neither
+can rise again in this window. Hence the flips of \(y\) in a window are
+among: a fall, a reset check and a fall; or a fall and a reset check,
+followed by a rise of \(z\) after which \(y\) stays up; or a fall and a rise
+because \(z\) is up. That is at most \(3\) flips of \(y\). With at most \(1\)
+flip of \(x\) and \(2\) of \(z\), the total is at most \(6\).
+\end{proof}
+
+\begin{claim}\label{cl:switch-total}
+In every run, the switches make at most \(7^N-1\) flips in total.
+\end{claim}
+
+\begin{proof}
+Let \(K_i\) be the number of flips at level \(i\). Level \(i\) has at most
+\(1+\sum_{k>i}K_k\) windows, so \(K_i\le6\bigl(1+\sum_{k>i}K_k\bigr)\) by
+\cref{cl:window}. By downward induction, \(\sum_{k\ge i}K_k\le7^{N-i+1}-1\):
+indeed \(\sum_{k\ge i}K_k\le6+7\sum_{k>i}K_k\le6+7(7^{N-i}-1)\).
+\end{proof}
+
+\subsection{The count and the lower bound}\label{sec:amp:count}
+
+\emph{Upper bound.} We split the run at \(\tau_0\) and count four kinds of
+flips. If \(\tau_0\) never comes, only the first two kinds occur.
+\begin{itemize}
+\item \emph{Switch flips:} at most \(7^N-1\), by \cref{cl:switch-total}.
+\item \emph{Base flips before \(\tau_0\):} the base is never free. Between
+  two consecutive switch flips, the highest level that is on and the sign
+  of its \(\theta\) do not change, so by \cref{cl:base-rule} each base vertex
+  flips at most once. That is at most \(7^N|S|\) flips.
+\item \emph{Base flips in free periods:} there are at most \(2^N\) free
+  periods (\cref{cl:free-periods}), and in each the base runs as \(S\)
+  alone. The first one starts in an arbitrary state and contributes at most
+  \(\Lambda(S)\) flips. Every other one starts at \(t\)
+  (\cref{cl:free-periods}) and contributes at most \(L_t(S)\).
+\item \emph{Base flips after \(\tau_0\) outside free periods:} by (\(\star\))
+  and \cref{cl:base-rule} every base vertex is pushed towards \(-1\), so it
+  flips at most once in each maximal interval outside free periods. Such
+  intervals alternate with free periods, and the first free period begins
+  at \(\tau_0\), so there are at most as many of them as free periods, that
+  is, at most \(2^N\). This gives at most \(2^N|S|\) flips.
+\end{itemize}
+Adding up,
+\[
+  \Lambda(A_N(S))\le\bigl(7^N-1+7^N|S|\bigr)+\Lambda(S)
+  +(2^N-1)L_t(S)+2^N|S|
+  \le7^N(|S|+1)+2^N\bigl(L_t(S)+|S|\bigr)+\Lambda(S).
+\]
+
+\emph{Lower bound.} Start with all levels in \(\pi_0\) and the base at
+\(t\). We build runs \(\mathcal R_i\) that move only the base and levels
+\(1,\dots,i\), and that end with the base at some state, levels
+\(1,\dots,i\) proper and levels above \(i\) in \(\pi_0\). Let \(\mathcal R_0\)
+be a longest run of \(S\) from \(t\). The run \(\mathcal R_i\) is:
+\begin{enumerate}
+\item \(\mathcal R_{i-1}\), with level \(i\) in \(\pi_0\);
+\item \(U_1\) at level \(i\);
+\item every lower level descends to \(\pi_0\) by \(\bar U_3,\bar U_2,\bar U_1\)
+  (as far as needed), and every base vertex at \(+1\) flips back;
+\item \(U_2\) and \(U_3\) at level \(i\);
+\item \(\mathcal R_{i-1}\) again, with level \(i\) in \(\pi_3\).
+\end{enumerate}
+All moves are legal by \cref{cl:switch-rules,cl:base-rule}. The higher
+levels are in \(\pi_0\), so \(\Theta_{>i}=0\) and \(U_1\) is allowed. After
+\(U_1\), \(\theta_i=2\), so every lower level sees \(\Theta_{>l}\ge2\) and can
+descend, and level \(i\) is the highest level that is on, so every base
+vertex prefers \(-1\). After the descent \(M_i=0\), so the reset check
+\(U_2\) passes, and \(U_3\) needs only \(\Theta_{>i}=0\). In step~5 level \(i\)
+is off, so the base and the lower levels see exactly what they saw in
+step~1, and \(\mathcal R_{i-1}\) is legal again. Hence
+\(|\mathcal R_i|\ge2|\mathcal R_{i-1}|\), and \(\mathcal R_N\) has at least
+\(2^NL_t(S)\) flips. This completes the proof of \cref{lem:amplifier}.
+
+\subsection{Derivation of the one-start lemma}\label{app:enforcing}
+
+This subsection derives \cref{lem:enforcing} from Thm~3.5.22 and
+Lemma~3.7.4 of Tscheuschner's thesis~\cite{Tscheuschner2012}. The two
+cited results are used as stated; the flag bit and the parity check on the
+hypothesis of the Enforcing Theorem are ours, and are checked on paper
+only.
+
+\begin{proof}[Proof of \cref{lem:enforcing}]
+We first recall the two cited results, then add the flag bit.
+
+\emph{The simulation.} In the proof of Thm~3.7.1 of~\cite{Tscheuschner2012},
+a linear-bounded automaton \(M\) with successive configurations
+\(c_0,c_1,\dots\) is simulated by a Max-Cut instance \(G^+\) with an initial
+cut \(P_0\) and a pivot rule \(f\) that is computable in polynomial time.
+The instance contains three vectors \(y^1,y^2,y^3\) of \(m\) vertices each,
+where \(m\) is chosen with \(2^{m-2}\le K<2^{m-1}\) for the number \(K\) of
+configurations of \(M\). Let \(\mathcal S\) be the sequence of flips that
+\(f\) induces from \(P_0\). By Lemma~3.7.4 there, after the \(2k\)-th flip
+of a designated vertex \(g_1\) in \(\mathcal S\), the vector \(y^3\) holds
+an \(m\)-bit encoding \(\mathrm{b}(c_k)\) of \(c_k\), for all
+\(0\le k\le2^{m-1}\); we call the part of \(\mathcal S\) between two such
+moments a simulated step. In
+particular the simulation covers more steps than \(M\) has configurations.
+Moreover, \(f\) chooses a vertex of \(y^3\) only at one point of each
+simulated step (line~11 of Algorithm~3.7), and only if the vertex is
+outdated, which there means unhappy. In each simulated step the vertices of
+\(y^3\) that flip are exactly the unhappy ones, each once, after which \(y^3\)
+encodes the next configuration (Step~8 of the proof of Lemma~3.7.4). So a
+vertex \(y^3_i\) flips in \(\mathcal S\) exactly when bit \(i\) of the
+encoding changes from one configuration to the next.
+
+\emph{The Enforcing Theorem}~\cite[Thm~3.5.22]{Tscheuschner2012} has these
+hypotheses: \(G_C\) is the graph that realizes a Boolean circuit \(C\);
+\(P_C\) is an \emph{ordinary} partition of its vertices, a technical
+condition on the initial cut; \(h\) is a generalized pivot rule computable
+in polynomial time; and \(t_h\) is the sequence of flips that \(h\) induces
+from \((G_C,P_C)\). The theorem then computes, in polynomial time, a larger
+instance \(G_h\supseteq G_C\) with a cut \(P\) that agrees with \(P_C\) on
+\(G_C\), such that every \emph{final} run from \(P\), that is, every run
+that ends at a local optimum, restricted to the vertices of \(G_C\), equals
+\(t_h\). The thesis applies it to \((G^+,P_0,f)\). The hypothesis that
+\(P_0\) is ordinary holds when the number of gates is even; when it is odd,
+one applies the theorem to the complemented partition and complements back,
+or adds a dummy NOT gate. (This check is ours.) The weights in the thesis
+are positive rationals; multiplying by a common denominator makes them
+integers and changes no run, so \(B\) may even be taken with positive
+integer weights.
+
+\emph{The flag bit.} The encoding \(\mathrm{b}\) may be any polynomial-time
+computable one, because \(f\) computes the successor configuration itself.
+Since \(K<2^{m-1}\), the first \(m-1\) bits suffice to number the
+configurations. We let bit \(m\), the \emph{flag}, be \(1\) exactly when the
+configuration is halting, and put \(v=y^3_m\). The initial configuration
+\(c_0\) is not halting, so the flag starts at \(0\). If \(M\) halts, it
+reaches a halting configuration within \(K\le2^{m-1}\) steps, so the flag
+changes inside the simulated range and \(v\) occurs in \(\mathcal S\). If
+\(M\) does not halt, the flag is \(0\) in every configuration, so \(v\) is
+never outdated and never occurs in \(\mathcal S\).
+
+\emph{Conclusion.} Let \(B=G_h\) and \(q_0=P\). Every run from \(q_0\) is
+finite and can be extended, by flipping improving vertices, to a final run.
+So the flips of circuit vertices in any run form a prefix of
+\(\mathcal S\). Hence, if \(M\) halts, every final run, and so some run,
+flips \(v\). If \(M\) does not halt, no run flips \(v\), not even a run that
+is cut short or takes flips in an unusual order. Halting of linear-bounded
+automata is PSPACE-complete.
+\end{proof}

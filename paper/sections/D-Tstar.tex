@@ -1,0 +1,305 @@
+\section{NP-hardness at the principle's threshold}\label{app:Tstar}
+
+This appendix proves \cref{prop:P-Tstar}: at the principle's threshold
+\(T^*\), telling \(\Lambda\ge T^*\) apart from \(\Lambda<T^*/4\) is NP-hard
+under Karp reductions. The reduction is that of \cref{prop:P-np} with a
+counter of only \(O(\log^{3/2}n)\) levels. That proposition bounds the runs
+of the lock from garbage starts by \cref{lem:lock}(c), whose term
+\(5\cdot2^{n_0}\) is affordable only when the counter has more than \(n_0\)
+levels. \Cref{sec:Tstar:lock} replaces this term by a polynomial. The
+reduction itself, its size and its correctness follow in
+\cref{sec:Tstar:reduction,sec:Tstar:size,sec:Tstar:correct}. We use
+\cref{lem:counter,lem:amplifier,lem:fields} exactly as stated in
+\cref{sec:P}. The new parts are proved on paper only and are not
+formalized.
+
+\paragraph{Threshold.} Write \(K_n=1/\varepsilon=\varphi\,n^{C\sqrt{\log n}}\)
+(natural logarithm, as in \cref{sec:prelim}), so that
+\(T^*(n,m)=5n(\lfloor2mK_n\rfloor+1)\). We assume that \(C\) and \(\varphi\)
+are rational; this is no restriction for the principle, which needs only
+\(C>1/c\). Then a rational \(\tilde K\) with \(K_n\le\tilde K\le1.01\,K_n\) can
+be computed in time polynomial in \(\log n\). Write
+\(K_n=\varphi\exp(C(\log n)^{3/2})\). Compute an upper approximation of the
+exponent with absolute error at most \(0.002\); this needs \(\log n\) only to
+absolute error about \(1/(C\sqrt{\log n})\), that is, \(O(\log\log n)\)
+bits. Then evaluate the exponential upward to relative error \(0.5\%\), and
+multiply by \(\varphi\). The reduction never needs the exact value of
+\(\lfloor 2mK_n\rfloor\).
+
+\subsection{The Independent Set lock from every start}\label{sec:Tstar:lock}
+
+We recall the instance of \cref{prop:P-np}. Let \(G_0\) have \(n_0\)
+vertices and \(m_0\) edges, let \(1\le k\le n_0\) and \(N'\ge1\). The field
+instance \(S=S(G_0,k,N')\) has a \emph{selection vertex} \(u\) for each
+vertex of \(G_0\), the gate vertex \(g^*\), and the \(4N'\) vertices of the
+counter \(D=D_{N'}\) in field form. With \(\lambda_j=1+{}\)(total absolute
+weight of \(j\) in \(D\)), the couplings and fields outside \(D\) are
+\[
+  J_{uu'}=-3\ (uu'\in E(G_0)),\quad h_u=3(1-\deg u),\quad J_{g^*u}=+1,\quad
+  J_{g^*j}=+\lambda_j,\quad h_j=-\lambda_j\ (j\in D),
+\]
+and \(h_{g^*}=\sum_{j\in D}\lambda_j+n_0-2k+1\). The designated state \(t\) is
+all \(-1\). Write \(\#\) for the number of selection vertices that are up,
+and say that the counter is \emph{at rest} if all its vertices are down.
+Suppose that
+\begin{equation}\label{eq:Tstar-lam}
+  2\cdot3^{N'-1}\ge n_0 .
+\end{equation}
+By the proof of \cref{prop:P-np}, \(\lambda_j\ge2\cdot3^{N'-1}\) for every
+\(j\in D\), so then \(\lambda_j\ge k\). A direct computation gives the local
+fields.
+\begin{itemize}
+\item[(u)] \(\phi_u=3\bigl(1-2r\bigr)+\sigma(g^*)\), where \(r\) is the
+  number of up neighbours of \(u\) in \(G_0\). The first term is an odd
+  multiple of \(3\), so \(u\) prefers \(+1\) if and only if it has no up
+  neighbour, whatever \(g^*\) and \(D\) do.
+\item[(D)] \(\phi_j=\phi^D_j+\lambda_j(\sigma(g^*)-1)\) for \(j\in D\), where
+  \(\phi^D_j\) is the local field in the counter alone and
+  \(|\phi^D_j|\le\lambda_j-1\). If \(g^*\) is down, every counter vertex
+  prefers \(-1\): the counter is \emph{locked}. If \(g^*\) is up, the
+  counter vertices have exactly the improving flips of the counter alone.
+\item[(g)] \(\phi_{g^*}=\sum_{j\in D}\lambda_j(\sigma(j)+1)+2(\#-k)+1\). If
+  the counter is not at rest, then \(\phi_{g^*}\ge2\lambda_j-2k+1\ge1\) for
+  an up counter vertex \(j\), by \eqref{eq:Tstar-lam}, so \(g^*\) prefers
+  \(+1\). If the counter is at rest, \(g^*\) prefers \(+1\) if and only if
+  \(\#\ge k\).
+\end{itemize}
+
+Parts (a) and (b) of the next lemma are the argument of \cref{prop:P-np}.
+Part (c) is new. It replaces the bound \(5\cdot2^{n_0}+2\Lambda(D)+|D|+1\) of
+\cref{lem:lock}(c), which uses only that no state of the selection part
+repeats.
+
+\begin{lemma}\label{lem:Tstar-lock}
+Let \(S=S(G_0,k,N')\) satisfy \eqref{eq:Tstar-lam}.
+\begin{enumerate}
+\item[(a)] If \(\alpha(G_0)<k\), then \(L_t(S)\le n_0\).
+\item[(b)] If \(\alpha(G_0)\ge k\), then \(L_t(S)\ge2^{N'+1}\).
+\item[(c)] \(\Lambda(S)\le2n_0+4m_0+2+4N'+\Lambda(D)\le
+  2n_0+4m_0+2+4N'+10\cdot2^{N'}\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Start at \(t\). By (u), a selection vertex rises only if it has no up
+neighbour. So, by induction, the up selection vertices always form an
+independent set; then none of them has an up neighbour, and none falls.
+Hence \(\#\le\alpha(G_0)<k\) throughout. While the counter is at rest and
+\(g^*\) is down, (g) makes \(g^*\) prefer \(-1\) and (D) keeps the counter
+at rest. So the run consists of at most \(n_0\) rises of selection
+vertices.
+
+(b) Raise the vertices of an independent set of size \(k\) one by one; each
+has no up neighbour, so each flip is improving. Now \(\phi_{g^*}=1\), so
+\(g^*\) can rise. The counter is now free with all its vertices on one
+side, and by \cref{lem:counter} it has a run of \(2^{N'+1}-2\) flips. In
+total there are \(k+1+2^{N'+1}-2\ge2^{N'+1}\) flips.
+
+(c) Fix a run from an arbitrary start. We count the flips of the three
+kinds of vertices separately.
+
+\emph{Selection vertices: at most \(n_0+2m_0\) flips.} Let \(U\) be the set
+of up selection vertices, and \(\Psi=|U|-2e(U)\), where \(e(U)\) is the
+number of edges of \(G_0\) inside \(U\). By (u), a rise happens only at a
+vertex with no up neighbour, and it increases \(\Psi\) by \(1\). A fall
+happens only at a vertex with \(r\ge1\) up neighbours, and it increases
+\(\Psi\) by \(2r-1\ge1\). Flips of \(g^*\) and of counter vertices do not
+change \(\Psi\). Since \(-2m_0\le\Psi\le n_0\), there are at most
+\(n_0+2m_0\) flips of selection vertices.
+
+\emph{Counter vertices: at most \(4N'+\Lambda(D)\) flips.} Call a flip of a
+counter vertex \emph{locked} if \(g^*\) is down at that time, and
+\emph{free} if \(g^*\) is up. By (D), a locked flip is a fall, and a free
+flip is an improving flip of the counter alone. Let \(E_D\) be the potential
+of the counter alone. Free flips strictly increase it, and flips of other
+vertices do not change it.
+
+\begin{claim}\label{cl:Tstar-order}
+No locked flip comes after a free flip.
+\end{claim}
+
+\begin{proof}
+Suppose that a free flip happens at time \(s\) and a locked flip at a later
+time \(s'\). Then \(g^*\) falls at some time \(r\in(s,s')\), and by (g) the
+counter is at rest at time \(r\). Just before \(s'\) the counter is not at
+rest, because a locked flip is a fall. So some counter vertex rises in
+\((r,s')\); let \(r'\) be the first such time. A rise is a free flip, so
+\(g^*\) is up at \(r'\). Between \(r\) and \(r'\) the counter stays at rest,
+so after \(r'\) the potential \(E_D\) exceeds its value at rest. As long as
+\(g^*\) stays up, all counter flips are free and increase \(E_D\) further,
+so the counter is not at rest, and by (g) \(g^*\) cannot fall. So \(g^*\)
+stays up forever after \(r'\), which contradicts the locked flip at
+\(s'\).
+\end{proof}
+
+So the counter flips form a block of locked flips followed by a block of
+free flips. In the first block every counter vertex falls at most once,
+which gives at most \(4N'\) flips. The second block, restricted to the
+counter, is a run of the counter alone, of at most \(\Lambda(D)\) flips.
+
+\emph{The gate: at most \(n_0+2m_0+2\) flips.} The times at which the
+counter is at rest form at most one interval \([T_1,T_2)\). Indeed, during
+the locked block the counter only falls, so once at rest it stays at rest
+until the block ends; during the free block \(E_D\) strictly increases, so
+the counter leaves the rest state at most once and never returns; and if
+the locked block ends at rest, the free block starts there. Before \(T_1\)
+the counter is not at rest, so \(g^*\) prefers \(+1\) by (g) and flips at
+most once. At \(T_2\) a counter vertex rises, so \(g^*\) is up; after
+\(T_2\) the counter is never at rest, so \(g^*\) prefers \(+1\) and does
+not flip. During \([T_1,T_2)\) the preference of \(g^*\) depends only on
+\(\#\), so between two consecutive flips of selection vertices \(g^*\)
+flips at most once. This gives at most \(1+(1+n_0+2m_0)\) flips of \(g^*\).
+
+Adding the three counts gives the first inequality of (c). The second is
+\cref{lem:counter}.
+\end{proof}
+
+We also checked \cref{lem:Tstar-lock} by exhaustive search over all starts and
+all runs on about two thousand small instances, for a variant in which the
+counter's couplings and fields are multiplied by \(n_0\), which makes
+\eqref{eq:Tstar-lam} unnecessary but changes nothing else in the proof. The script for this check is not included.
+
+\subsection{The reduction}\label{sec:Tstar:reduction}
+
+For \(n\ge2\) let \(m(n)=\binom n2\) and
+\[
+  X(n)=10\,n\,m(n)\,K_n=5n^2(n-1)K_n .
+\]
+On input \((G_0,k)\) with \(1\le k\le n_0\), the reduction does the
+following.
+\begin{enumerate}
+\item \emph{Choose \(n\) and \(N'\).} For an integer \(n\), compute
+  \(\tilde K\in[K_n,1.01\,K_n]\), put \(\tilde X=5n^2(n-1)\tilde K\), and let
+  \(N'(n)\) be the least integer \(N'\ge1\) with
+  \(2^{N'+11}\ge1.02\,\tilde X\). Let \(n\) be the least integer with
+  \[
+    n\ge2^{15}\qquad\text{and}\qquad n\ge n_0+4N'(n)+33,
+  \]
+  found by trying \(n=\max(2^{15},n_0+37)\) and then each larger integer in
+  turn. Put \(N'=N'(n)\).
+\item \emph{Core.} Build \(S=S(G_0,k,N')\), then the amplifier
+  \(A=A_{10}(S)\) of \cref{lem:amplifier}, then the Max-Cut instance
+  \(G_{\mathrm{core}}\) of \cref{lem:fields}. It has
+  \(n_{\mathrm{core}}=n_0+1+4N'+30+2=n_0+4N'+33\le n\) vertices.
+\item \emph{Padding.} Add \(n-n_{\mathrm{core}}\) isolated vertices. Then
+  add every missing edge with weight \(0\), so that \(G\) is the complete
+  graph on \(n\) vertices and \(m=\binom n2\).
+\item \emph{Scaling.} Divide all weights by the largest absolute weight.
+\end{enumerate}
+
+The choice of \(n\) is not circular. The threshold \(T^*\) depends on the
+\(n\) and \(m\) of the output. Step~3 makes \(m=\binom n2\) a function of
+\(n\), so \(T^*\) is a function of \(n\) alone, and \(N'\) is computed from
+\(n\) in step~1. The only condition that feeds back is
+\(n\ge n_0+4N'(n)+33\), and step~1 searches for an \(n\) that satisfies it.
+
+The padding changes no run. A flip of an isolated vertex has gain \(0\),
+so it is never improving, and an edge of weight \(0\) adds \(0\) to every
+gain. Scaling by a positive number changes the sign of no gain. Hence
+\(\Lambda(G,w)=\Lambda(G_{\mathrm{core}})\).
+
+The lock satisfies \eqref{eq:Tstar-lam}. Indeed, by the choice of \(N'\)
+and the bound \(\tilde X\ge X(n)\ge5n^2(n-1)\),
+\[
+  2\cdot3^{N'-1}\ \ge\ 2^{N'}\ \ge\ \frac{1.02\cdot5n^2(n-1)}{2^{11}}\ \ge\ n\ \ge\ n_0,
+\]
+where the third step uses \(n\ge2^{15}\). So \cref{lem:Tstar-lock} applies.
+Unlike \cref{prop:P-np}, we cannot take \(N'\) large in terms of \(n_0\), so
+this check is needed here.
+
+\subsection{Size and running time}\label{sec:Tstar:size}
+
+\emph{The search in step~1 stops at \(n=n_0+O(\log^{3/2}n_0)\) for large
+\(n_0\).} By minimality, \(N'(n)=1\) or
+\(2^{N'(n)+10}<1.02\,\tilde X\le1.0302\,X(n)\). Since
+\(K_n=\varphi\exp(C(\log n)^{3/2})\), this gives
+\[
+  N'(n)\le\log_2\bigl(5.2\,\varphi\,n^3\bigr)+\frac{C}{\log 2}(\log n)^{3/2}
+  =O_{C,\varphi}(\log^{3/2}n).
+\]
+So there is an \(n_1=n_1(C,\varphi)\) with \(4N'(n)+33\le n/2\) for all
+\(n\ge n_1\), and every \(n\ge\max(2^{15},2n_0+66,n_1)\) satisfies the
+condition of step~1. Hence the search stops at some
+\(n\le\max(2^{15},2n_0+66,n_1)\). For large \(n_0\), every \(n\) in this
+range has \(N'(n)\le c\log^{3/2}n_0\) for a constant \(c=c(C,\varphi)\), so
+the search stops at \(n\le n_0+4c\log^{3/2}n_0+33\). It tries \(O(n)\)
+values, each in time polynomial in \(\log n\).
+
+\emph{Weights.} The counter weights are at most \(9^{N'}\) in absolute
+value (\cref{lem:counter}). A counter vertex has fewer than \(4N'\)
+incident edges, so \(\lambda_j\le4N'\cdot9^{N'}\), and all weights of \(S\)
+are at most \(16N'^2\cdot9^{N'}+3n_0\) in absolute value. That is
+\(O(N'+\log n_0)=O(\log^{3/2}n)\) bits. With \(N=10\) the amplifier adds
+\(O(\log|S|+\log\max_j\omega_j)\) bits (\cref{lem:amplifier}), and field
+removal adds \(O(\log n)\) bits, for \(\Omega\). All weights are integers
+before step~4, and rationals with a common denominator after it. The output
+has \(\binom n2\) edges with weights of \(O(\log^{3/2}n)\) bits, so it is
+built in time polynomial in \(n_0\).
+
+\subsection{Correctness}\label{sec:Tstar:correct}
+
+Put \(Y=2^{N+N'+1}=2^{N'+11}\), the length of the long run on
+yes-instances. We first compare \(T^*\) with \(X=X(n)\) and with \(Y\).
+
+\emph{\(T^*\) versus \(X\).} With \(m=\binom n2\) we have \(2mK_n=n(n-1)K_n\)
+and \(T^*=5n(\lfloor n(n-1)K_n\rfloor+1)\), so \(X<T^*\le X+5n\). Since
+\(K_n\ge\varphi\ge1\) and \(n\ge2^{15}\), we have \(X\ge5n^2(n-1)\), hence
+\(5n\le X/(n(n-1))<10^{-9}X\) and \(T^*<1.000001\,X\).
+
+\emph{\(Y\) versus \(T^*\).} By the choice of \(N'\),
+\(Y\ge1.02\,\tilde X\ge1.02\,X\ge T^*\). Also \(X>2^{45}\), so \(N'\ge2\),
+and the minimality of \(N'\) gives \(Y/2<1.02\,\tilde X\le1.0302\,X\).
+Hence
+\[
+  T^*\le Y<2.0604\,T^* .
+\]
+
+\emph{Yes-instances.} If \(\alpha(G_0)\ge k\), then by
+\cref{lem:Tstar-lock}(b), \cref{lem:amplifier} and \cref{lem:fields},
+\[
+  \Lambda(G,w)=\Lambda(G_{\mathrm{core}})\ge\Lambda(A)\ge2^{10}L_t(S)
+  \ge2^{10}\cdot2^{N'+1}=Y\ge T^* .
+\]
+
+\emph{No-instances.} Let \(\alpha(G_0)<k\). Then \(L_t(S)\le n_0\) and
+\(\Lambda(S)\le2n_0+4m_0+2+4N'+10\cdot2^{N'}\) by
+\cref{lem:Tstar-lock}(a) and (c). With \(|S|=n_0+1+4N'\),
+\cref{lem:amplifier} gives
+\[
+  \Lambda(A)\le7^{10}(n_0+2+4N')+2^{10}(2n_0+1+4N')
+  +2n_0+4m_0+2+4N'+10\cdot2^{N'} .
+\]
+Since \(n\ge n_0+4N'+33\), we have \(n_0+2+4N'\le n\) and
+\(2n_0+2+4N'\le2n\); also \(4m_0\le2n_0^2\le2n^2\). With
+\(7^{10}=282\,475\,249\) and \cref{lem:fields},
+\[
+  \Lambda(G,w)\le2\Lambda(A)+1
+  \le\bigl(2\cdot7^{10}+2^{12}+4\bigr)n+4n^2+1+20\cdot2^{N'}
+  \le5.7\cdot10^8\,n+4n^2+20\cdot2^{N'} .
+\]
+The last term is \(20\,Y/2^{11}<20\cdot2.0604\,T^*/2048<0.0202\,T^*\). For
+the rest, \(T^*>X\ge5n^2(n-1)\) gives
+\[
+  \frac{5.7\cdot10^8\,n+4n^2}{T^*}<\frac{5.7\cdot10^8+4n}{5n(n-1)}
+  \le\frac{5.7\cdot10^8+2^{17}}{5\cdot2^{15}(2^{15}-1)}<0.107,
+\]
+because the middle expression decreases in \(n\) and \(n\ge2^{15}\). So
+\[
+  \Lambda(G,w)<0.128\,T^*<T^*/4 .
+\]
+For \(n\ge2^{18}\) the middle expression is below \(0.0017\), and then
+\(\Lambda(G,w)<0.022\,T^*\).
+
+So the map sends yes-instances of Independent Set to instances with
+\(\Lambda\ge T^*\) and no-instances to instances with \(\Lambda<T^*/4\).
+It runs in polynomial time by \cref{sec:Tstar:size}, which proves
+\cref{prop:P-Tstar}.
+
+\paragraph{Remarks.} The gap is governed by the number \(N\) of amplifier
+levels. Taking \(N\) of order \(\log n\) should widen it to \(T^*\) versus
+\(T^*/n^{c'}\) for any constant \(c'\), while the amplifier stays
+polynomial; we have not checked the constants of this variant. The
+padding uses zero-weight edges, which the model allows. A version without
+them, and a version with a linear number of edges
+(\cref{sec:P:Tstar}), need the constants of
+\cref{sec:Tstar:correct} redone, which we have not done.

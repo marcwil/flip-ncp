@@ -1,0 +1,125 @@
+\section{PLS and the worst-case complexity of FLIP}\label{app:pls}
+
+This appendix recalls the complexity class PLS and where FLIP sits in it.
+Finding a local optimum of FLIP is PLS-complete, and some worst-case
+instances force exponentially long runs under every pivot rule. A reader
+might conclude from this that deciding \(P\) or \(Q\) is hard, or that
+the no-coincidence principle carries over to every PLS problem. Neither
+follows, because these facts are about the worst case only. Along the way
+we prove that weights on a coarse grid give short runs
+(\cref{prop:poly-weights}). \Cref{sec:Q} and \cref{app:finite-bit} use
+this bound.
+
+\paragraph{What PLS is.}
+PLS (\emph{Polynomial Local Search}) was introduced by Johnson,
+Papadimitriou and Yannakakis~\cite{JohnsonPapadimitriouYannakakis1988}.
+A PLS problem has instances, a finite set of solutions for each instance,
+and an objective value for each solution. It comes with three
+polynomial-time algorithms: one produces an initial solution, one computes
+the objective value of a solution, and one, given a solution, either
+returns a neighbour with a better objective value or certifies that the
+solution is a local optimum. The task is to find a local optimum. Such an
+optimum always exists, because the solution set is finite and the
+objective strictly improves at each step, so repeated improvement must
+stop. PLS is therefore a class of total search problems, a subclass of
+TFNP. Note that the three algorithms only make each single step cheap;
+they give no polynomial bound on the time needed to reach a local optimum.
+
+FLIP fits this definition. Fix a graph \(G=(V,E)\) with weights \(w\). The
+solutions are the cuts \(\sigma\in\{-1,1\}^V\), the objective is the cut
+weight \(F_w(\sigma)\), and the neighbours of a cut are the \(n\) cuts that
+differ from it in one vertex. An initial cut is easy to write down,
+\(F_w\) is easy to compute, and checking all \(n\) single-vertex flips
+either finds an improving one or shows that none exists. Running FLIP is
+exactly the repeated improvement described above.
+
+\paragraph{Where FLIP sits.}
+Finding a local optimum of FLIP (also called local Max-Cut) is
+PLS-complete, already when the weights are nonnegative integers written in
+binary. Schäffer and Yannakakis~\cite{SchafferYannakakis1991} proved this,
+and in fact under tight reductions. The
+problem stays PLS-complete on graphs of maximum degree~5 (Elsässer and
+Tscheuschner~\cite{ElsasserTscheuschner2011}). So a polynomial-time
+algorithm that finds a local optimum of FLIP, by any method and not only
+by running FLIP, would put all of PLS in polynomial time. No such
+algorithm is known for any PLS-complete problem.\footnote{For context:
+CLS, a class of continuous local search problems, equals
+PPAD~\(\cap\)~PLS (Fearnley, Goldberg, Hollender and
+Savani~\cite{FearnleyGoldbergHollenderSavani2022}).}
+
+An ordinary PLS reduction transfers local optima, but not the runs that
+lead to them. A tight reduction, defined in \cref{sec:P:tight}, also
+transfers long improving runs from the source problem to the target
+problem. Since FLIP is PLS-complete
+under tight reductions, two consequences follow. First, some instances of FLIP have exponentially long
+runs, whatever pivot rule is used. Second, the \emph{standard algorithm
+problem} for FLIP is PSPACE-complete. This problem asks: given a starting
+cut and a fixed pivot rule, find the local optimum that FLIP reaches from
+that cut. Monien and Tscheuschner~\cite{MonienTscheuschner2010} show that
+it remains PSPACE-complete on graphs of maximum degree~4; see
+also~\cite[Thm~3.7.1]{Tscheuschner2012}.
+
+\paragraph{Polynomially bounded weights give short runs.}
+The hard instances above need very large weights. This is unavoidable: if
+all weights are integers of polynomial size, then every run is short. The
+following proposition states this, in a form that also covers weights on a
+grid \(u\mathbb{Z}\). It is the only bound on run lengths for grid weights
+in this paper; \cref{lem:fine-grid} applies it to the grid of
+\cref{app:finite-bit}.
+
+\begin{proposition}\label{prop:poly-weights}
+Let \(u>0\), and let every weight \(w_e\) be an integer multiple of \(u\).
+Then every improving run has at most \(2\sum_{e\in E}|w_e|/u\) flips, so
+\(\Lambda(G,w)\le 2\sum_{e\in E}|w_e|/u\). In particular, if the weights
+are integers with \(|w_e|\) bounded by a polynomial in \(n\), then
+\(\Lambda(G,w)\) is polynomial in \(n\).
+\end{proposition}
+
+\begin{proof}
+By the gain formula~\eqref{eq:gain}, the gain of a flip is a sum of terms
+\(\pm w_e\), so it is an integer multiple of \(u\). The gain of an
+improving flip is positive, hence at least \(u\). On the other hand, the
+cut weight lies in an interval of length at most \(2\sum_e|w_e|\)
+(\cref{sec:prelim}), so its total increase along a run is at most
+\(2\sum_e|w_e|\). A run therefore has at most \(2\sum_e|w_e|/u\) flips.
+For the second claim take \(u=1\): the bound \(2\sum_e|w_e|\) is at most
+\(2m\) times a polynomial in \(n\), and \(m\le n^2\).
+\end{proof}
+
+Rescaling does not escape this. The weights of the hard instances can be
+divided by their largest absolute value, which moves them into \([0,1]\)
+and does not change which flips improve the cut. But the rescaled weights
+lie on a grid \(u\mathbb{Z}\) with \(u\) tiny, so by
+\cref{prop:poly-weights} they need very fine precision to allow long
+runs.
+
+\paragraph{What this means for the no-coincidence principle.}
+There are three points.
+
+First, long runs exist, but the principle is about random weights.
+PLS-completeness and tight reductions show that FLIP runs exponentially
+long on some \(G\) and \(w\). The principle is a statement about the
+random model, where the weights \(W_e\) are independent with densities
+bounded by \(\varphi\), and it says that long runs are rare there. The
+worst-case results are consistent with this, but they say nothing about
+how often long runs occur.
+
+Second, no hardness of deciding \(P\) or \(Q\) follows. PLS-completeness
+concerns the search problem of finding a local optimum. In contrast,
+\(P\) asks whether some starting cut has an improving run of at least
+\(T^*\) flips, and \(Q\) asks whether some starting cut has \(b=5n\)
+improving flips of total gain at most \(\varepsilon\). These are decision
+problems about whether long runs or slow blocks exist, and we treat their
+complexity separately in \cref{sec:P,sec:Q}. In particular,
+\cref{prop:tight} shows that tightness alone cannot give hardness of
+deciding \(P\).
+
+Third, PLS reductions do not transfer the principle to other problems
+(\cref{sec:beyond} asks how far it extends).
+It is tempting to argue that, since FLIP is PLS-complete, a
+no-coincidence principle for FLIP gives one for every PLS problem. This
+does not work. A reduction maps instances to instances, but it need not
+map the random-weight distribution to the random-input distribution of
+the other problem. Reductions that do preserve the distribution, called
+smoothness-preserving reductions, are discussed by Boodaghians, Kulkarni
+and Mehta~\cite{BoodaghiansKulkarniMehta2018}.

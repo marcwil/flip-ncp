@@ -1,0 +1,503 @@
+\section{Deciding \texorpdfstring{$Q$}{Q}}\label{sec:Q}
+
+How hard is it to decide whether a slow block exists, and to find one? In
+the worst case, deciding \(Q\) is NP-complete, and even strongly NP-hard
+(\cref{thm:Q-hard}). For these results we let the bound \(\varepsilon\)
+on the total gain be part of the input. The instances behind the strong
+result never use this bound, so they say little about the no-coincidence
+principle. The question that matters for the principle
+is whether one can efficiently certify that \(Q\) is false when the weights
+are random: this is easy on graphs of low degree (\cref{prop:low-degree})
+and open on dense graphs.
+
+\subsection{The decision problem}\label{sec:Q:problem}
+
+Recall that \(Q(G,w)\) holds if there is a starting cut and a sequence of
+\(5n\) improving flips from it whose gains add up to at most
+\(\varepsilon\); such a sequence is a slow block. Vertices may repeat in a
+slow block, and each of its flips must have positive gain. The principle
+fixes \(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\). In this section,
+except in the last part of \cref{thm:Q-hard}, we treat \(\varepsilon\) as
+part of the input. The decision problem \(Q\) is then the following.
+\begin{itemize}
+\tightlist
+\item \emph{Input:} a graph \(G\) with \(n\) vertices, rational edge
+  weights \(w_e\), and a rational number \(\varepsilon>0\), all numbers
+  written in binary.
+\item \emph{Question:} is there a starting cut \(\sigma\) and a sequence
+  of \(5n\) vertices such that, when they are flipped in this order from
+  \(\sigma\), every flip has positive gain and the gains sum to at most
+  \(\varepsilon\)?
+\end{itemize}
+The principle normalizes the weights to \([-1,1]\). Multiplying all
+weights and \(\varepsilon\) by the same positive number does not change
+which flips improve or how their gains compare with \(\varepsilon\), so
+the answer does not depend on this normalization. We allow arbitrary
+rational weights because the strong hardness result is stated for integer
+weights.
+
+The problem \(Q\) is in NP, because a slow block is its own certificate.
+It consists of a starting cut and \(5n\) vertex names, and the verifier
+\(\mathsf V\) replays the flips, checks that each gain is positive, and
+checks that the gains add up to at most \(\varepsilon\)
+(\cref{prop:verification}). By the gain formula~\eqref{eq:gain}, every
+gain is a signed sum of at most \(n-1\) input weights, so all of these
+checks are exact rational arithmetic on numbers of polynomial bit length.
+For the real weights of the principle itself, this argument is only
+informal; \cref{prop:finite-bit-np} makes it literal.
+
+\subsection{Worst-case hardness}\label{sec:Q:hardness}
+
+We prove two hardness results of different kinds, and then transfer the
+second one to the principle's own parameters.
+
+A slow block must satisfy two requirements: it has \(5n\) improving flips,
+and their gains are small in total. The two hardness results test one
+requirement each.
+
+The first result reduces from Partition, and it tests only the bound
+\(\varepsilon\). Each instance it produces has some run of \(5n\) flips,
+so the answer depends only on whether some run of that length is cheap,
+and this comes down to whether some cut has one particularly cheap flip.
+Partition is only weakly NP-hard, so this result does not rule out a
+pseudo-polynomial algorithm for such instances.\footnote{A
+pseudo-polynomial algorithm runs in time polynomial in \(n\) and in the
+magnitude of the numbers in the input, rather than in their bit length.
+In the reduction of \cref{prop:Q-partition} these numbers are the star
+weights measured in units of \(\varepsilon/2\). A problem is
+\emph{strongly NP-hard} if it stays NP-hard when all numbers are integers
+of magnitude polynomial in the input length; it then has no
+pseudo-polynomial algorithm unless P\({}={}\)NP.}
+
+The second result reduces from a problem about long runs, and it tests
+only the number of flips: the bound \(\varepsilon\) never binds. Its
+instances have \(\varepsilon\ge 2\sum_e|w_e|\). The cut weight lies in an
+interval of length at most \(2\sum_e|w_e|\) (\cref{sec:prelim-flip}), so
+any run gains at most that much in total, and every \(5n\) improving flips
+meet the bound. On these instances \(Q\) only asks whether
+\(\Lambda(G,w)\ge 5n\). This is why the strong result says little about
+the principle: a slow block needs many flips that are also cheap, and
+these instances test only the first half. The same is true of the third
+result, which scales these instances down to the grid of
+\cref{app:finite-bit}. We do not know whether \(Q\) stays strongly
+NP-hard on instances where the bound \(\varepsilon\) binds.
+
+Part~3 of the theorem uses the constant \(K\) of the finite-bit model
+(\cref{app:finite-bit}). It fixes that model's dyadic bound
+\(\varepsilon=2^{-k}\) with \(k=\Theta(K\log^{3/2}n)\), much as \(C\) fixes
+\(\varepsilon\) in the continuous model.
+
+\begin{theorem}\label{thm:Q-hard}
+\leavevmode
+\begin{enumerate}
+\item \(Q\) is NP-hard, even on inputs with \(w\in[-1,1]^E\) and
+  \(\Lambda(G,w)\ge 5n\).
+\item \(Q\) is strongly NP-hard, even on inputs with integer weights of
+  absolute value \(O(n)\) and with \(\varepsilon\ge 2\sum_e|w_e|\).
+\item At the principle's own parameters, in the finite-bit model of
+  \cref{app:finite-bit}, \(Q\) is NP-complete, for every fixed value of
+  that model's constant \(K\).
+\end{enumerate}
+\end{theorem}
+
+The theorem is proved; of its steps, only the reduction from Max-Cut to
+long runs (\cref{prop:LONG}) is formalized in Lean~4. Since \(Q\) is in
+NP, the first two parts make \(Q\) NP-complete and strongly NP-complete. By the second part, \(Q\) has no
+pseudo-polynomial algorithm unless P\({}={}\)NP, but only on instances
+where \(\varepsilon\) does no work. In the third part, the
+\emph{finite-bit model} draws each weight from a dyadic grid with
+\(O(\log^{3/2}n)\) bits and uses a dyadic \(\varepsilon\), so that \(Q\)
+is literally a language; its constant \(K\) plays the role of \(C\sqrt{\log 2}\) (\cref{app:finite-bit}).
+
+The rest of this subsection proves \cref{thm:Q-hard}. Both reductions end
+the same way. They build a small graph \(H\) that encodes the hard
+question, and then add disjoint padding components so that a block of
+\(5n\) flips must use \(H\) in a prescribed way. We first set up the
+padding (\cref{lem:disjoint,lem:gadget,lem:padding}), then give the
+Partition reduction (\cref{prop:Q-partition}) and the reduction to long
+runs (\cref{prop:LONG}), and finally assemble the proof.
+
+\paragraph{Padding.}
+The padding relies on the fact that disjoint components do not interact.
+
+\begin{lemma}\label{lem:disjoint}
+Let \(H\) and \(R\) be vertex-disjoint weighted graphs. In any run of their
+disjoint union \(H\sqcup R\), the flips at vertices of \(H\) form a run of
+\(H\), and likewise for \(R\). Moreover,
+\(\Lambda(H\sqcup R)=\Lambda(H)+\Lambda(R)\).
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:gain}, the gain of flipping \(u\) depends only on the sides of
+\(u\) and its neighbours, which lie in the component of \(u\). So a flip in
+\(H\) is improving in \(H\sqcup R\) exactly when it is improving in \(H\)
+at the restriction of the current cut, and flips in \(R\) do not change
+that restriction. This proves the first claim, and it gives
+\(\Lambda(H\sqcup R)\le\Lambda(H)+\Lambda(R)\). For the other inequality,
+start from a cut that restricts to the starts of longest runs of \(H\) and
+of \(R\), and perform the run of \(H\) followed by the run of \(R\).
+\end{proof}
+
+In each reduction, the graph \(H\) is meant to supply \(L\) flips of a
+block, where \(L\) is fixed by the reduction (\(L=1\) for Partition). The
+padding must then supply the other \(5n-L\) flips exactly, where \(n\)
+counts all vertices, including those of the padding. A single edge with
+nonzero weight has a longest run of exactly one flip. Single edges alone
+cannot do the job, though: each adds two vertices, hence \(10\) to the
+required number \(5n-L\), but supplies only one flip. We need a component
+with more than \(5\) flips per vertex. A path with increasing weights is
+one: by \cref{prop:ordered-path}, its longest run grows quadratically
+with the number of vertices, and from \(12\) vertices on it exceeds five
+flips per vertex. We take \(13\) vertices, because the resulting surplus
+of \(13\) flips is coprime to the deficit \(9\) of a single edge (see
+below).
+
+\begin{lemma}\label{lem:gadget}
+Let \(P_{13}\) be the path with edges \(e_1,\dots,e_{12}\) in order and
+weights \(w_{e_j}=j\). Then \(\Lambda(P_{13})=78\).
+\end{lemma}
+
+\begin{proof}
+The weights increase strictly along the path, so
+\cref{prop:ordered-path} gives \(\Lambda(P_{13})=13\cdot12/2=78\).
+\end{proof}
+
+So \(P_{13}\) has \(12\) edges and supplies \(78\) flips on \(13\)
+vertices, \(13\) more than the \(65\) its vertices add to \(5n\).
+Multiplying all weights of a graph by a positive constant changes no run,
+so we may scale \(P_{13}\) freely.
+
+\begin{lemma}\label{lem:padding}
+Let \(n_1\ge1\) and \(L\) be integers with \(0\le L\le 5n_1\), and set
+\(D=5n_1-L\). Let \(q,s\ge0\) be integers with
+\begin{equation}\label{eq:padding-balance}
+13q-9s=D .
+\end{equation}
+Let \(R\) be the disjoint union of \(q\) copies of \(P_{13}\) and \(s\)
+single edges of weight \(1\), with all weights multiplied by any positive constants. Then
+\(R\) has \(13q+2s\) vertices, and with \(n=n_1+13q+2s\) we have
+\(\Lambda(R)=5n-L\). Such \(q\) and \(s\) exist with \(q\le D/13+9\) and
+\(s\le12\), so that \(R\) has \(O(n_1)\) vertices.
+\end{lemma}
+
+The condition~\eqref{eq:padding-balance} solves a balance: each copy of
+\(P_{13}\) supplies \(13\) flips more than its vertices add to \(5n\),
+and each single edge \(9\) fewer.
+
+\begin{proof}
+By \cref{lem:disjoint,lem:gadget}, \(\Lambda(R)=78q+s\). On the other
+hand, \(5n-L=D+65q+10s=(13q-9s)+65q+10s=78q+s\).
+
+It remains to find \(q\) and \(s\). Since \(13\equiv4\) and
+\(4\cdot7=28\equiv1\pmod 9\), the condition~\eqref{eq:padding-balance}
+holds modulo \(9\) exactly when \(q\equiv7D\pmod 9\). Let \(q\) be the
+smallest integer with \(q\ge D/13\) and \(q\equiv 7D\pmod 9\), so that
+\(D/13\le q<D/13+9\), and let \(s=(13q-D)/9\). Then \(s\) is an integer,
+and \(0\le 13q-D<117\) gives \(0\le s\le12\).
+\end{proof}
+
+\paragraph{NP-hardness via Partition.}
+Partition asks: given positive integers \(a_1,\dots,a_k\), can we choose
+signs so that \(\sum_i\pm a_i=0\)? The reduction builds a star whose
+centre has a flip of gain at most \(\varepsilon\) exactly when the answer
+is yes, and pads it so that every slow block must contain a flip of the
+star. For instance, \(a=(1,1)\) is a yes-instance with signs \(+1,-1\),
+and the centre then has a flip of gain \(8\cdot0+6-5=1\) unit, where one
+unit is \(\varepsilon/2\).
+
+\begin{proposition}\label{prop:Q-partition}
+Given positive integers \(a_1,\dots,a_k\), one can compute in polynomial
+time an input \((G,w,\varepsilon)\) of \(Q\) with \(w\in[-1,1]^E\) and
+\(\Lambda(G,w)\ge 5n\) such that \(Q\) holds if and only if
+\(\sum_i\pm a_i=0\) for some choice of signs.
+\end{proposition}
+
+\begin{proof}
+Measure gains in units of \(\varepsilon/2\), so the bound \(\varepsilon\)
+is \(2\) units. Let \(A=\max_i a_i\) and \(\varepsilon=1/(4A)\).
+
+\emph{The star.} Take a star with centre \(v\) and \(k+2\) leaves. The
+edges to the leaves have weights \(8a_1,\dots,8a_k,6,5\) units. The
+largest of these is \(\max(8A,6)\) units, which is at most \(1\) by the
+choice of \(\varepsilon\).
+
+\emph{Gain of the centre.} A starting cut may put each leaf on either
+side. Flipping \(v\) then gains
+\[8t\pm6\pm5,\qquad t=\textstyle\sum_i\pm a_i,\]
+where the cut determines all the signs. The offset \(\pm6\pm5\) is one of
+\(\pm1,\pm11\). It is never \(0\) and never a multiple of \(8\), and this
+is why the weights \(6\) and \(5\) were chosen.
+\begin{itemize}
+\item If Partition has a solution, put the leaves so that \(t=0\) and the
+  offset is \(6-5=1\). The centre flip then gains exactly \(1\) unit.
+\item If Partition has no solution, then \(t\) is a nonzero integer, so
+  \(|8t|\ge8\). Adding an offset in \(\{\pm1,\pm11\}\) cannot land in
+  \((0,2]\). The smallest positive gain is \(8\cdot(-1)+11=3\) units.
+\end{itemize}
+
+\emph{Leaf flips.} Flipping a leaf changes only the edge at that leaf, so
+its gain is plus or minus that edge's weight. Every leaf edge has weight
+at least \(5\) units, so every improving leaf flip gains more than \(2\)
+units.
+
+\emph{Padding.} A slow block needs \(5n\) flips, not one. Apply
+\cref{lem:padding} with \(n_1=k+3\) (the star) and \(L=1\). Then
+\(D=5k+14\), and we take \(q=8(k+1)\) and \(s=11k+10\), which satisfy
+\(13q-9s=104k+104-99k-90=D\). So \(R\) consists of \(8(k+1)\) copies of
+\(P_{13}\) and \(11k+10\) single edges, and the whole graph
+\(G=\text{star}\sqcup R\) has \(n=(k+3)+13q+2s=127(k+1)\) vertices and
+\(\Lambda(R)=78q+s=635k+634=5n-1\). We scale the weights of \(R\) so that
+every weight has absolute value at most
+\(\lambda=\varepsilon/(4(12q+s))\); here \(12q+s\) is the number of edges
+of \(R\). Then
+\(\sum_{e\in R}|w_e|\le\varepsilon/4\), so any run inside \(R\) gains at
+most \(2\cdot\varepsilon/4=1\) unit in total.
+
+\emph{Correctness.} Suppose Partition has a solution. Start at a cut where
+the centre gains \(1\) unit and \(R\) is at the start of a longest run.
+Flip \(v\), then perform that run of \(5n-1\) flips. By \cref{lem:disjoint}
+all \(5n\) flips are improving, and they gain at most \(1+1=2\) units, so
+they form a slow block.
+
+Suppose Partition has no solution, and take any \(5n\) improving flips
+from any cut. By \cref{lem:disjoint}, at most \(\Lambda(R)=5n-1\) of them
+lie in \(R\), so at least one is a flip of the star. That flip gains more
+than \(2\) units, by the two previous cases, and all other gains are
+positive. So the total exceeds \(\varepsilon\), and \(Q\) fails.
+
+\emph{Long runs.} In both cases \(\Lambda(G,w)\ge 5n\): from a cut with all
+leaves on the side of \(v\), flipping \(v\) gains the sum of all leaf
+weights, which is positive, and \(R\) then adds \(5n-1\) flips.
+All numbers have polynomially many bits, and \(n=127(k+1)\).
+\end{proof}
+
+\paragraph{Strong NP-hardness via long runs.}
+The strong result goes through a problem about long runs rather than cheap
+ones. Call it \emph{LONG}: given \((G,w)\) and an integer \(L\), is there an
+improving run of at least \(L\) flips? For polynomially bounded integer
+weights, LONG is in NP, because every run then has polynomial length
+(\cref{prop:poly-weights}). With weights in binary, LONG is the problem of
+deciding \(P(T)\) from \cref{sec:P}.
+
+We reduce from unweighted Max-Cut. Let \(G_0\) have \(n_0\) vertices,
+\(m_0\) edges and maximum degree \(\Delta_0\), and let
+\(\mathrm{maxcut}(G_0)\) be the number of edges cut by a maximum cut of
+\(G_0\). Build a weighted graph \(H\) from \(G_0\) in two steps.
+\begin{itemize}
+\tightlist
+\item \emph{Anchors.} For each vertex \(u\) of \(G_0\), add a new leaf
+  \(\ell_u\) and join it to \(u\) by an edge of weight \(\Delta_0+1\).
+\item \emph{Edge vertices.} For each edge \(uv\) of \(G_0\), fix an
+  orientation, and add a new vertex \(e\) with an edge of weight \(+1\) to
+  \(u\) and an edge of weight \(-1\) to \(v\). The edge \(uv\) itself is
+  not kept.
+\end{itemize}
+The anchor makes each vertex of \(G_0\) flip at most once, and the edge
+vertex \(e\) can flip only while \(uv\) is cut. So the longest run counts
+the edges of \(G_0\) that are cut.
+
+\begin{proposition}[formalized in Lean]\label{prop:LONG}
+The graph \(H\) has \(2n_0+m_0\) vertices, all its weights lie in
+\(\{+1,-1,\Delta_0+1\}\), and
+\[\Lambda(H)=m_0+\mathrm{maxcut}(G_0)+n_0.\]
+In particular, LONG is strongly NP-hard.
+\end{proposition}
+
+\begin{proof}
+We first describe which flips are improving, then prove the upper and the
+lower bound.
+
+\emph{Anchored pairs.} Apart from its anchor edge, a vertex \(u\) of
+\(G_0\) has at most \(\Delta_0\) edges, each of weight \(\pm1\). The anchor
+weight \(\Delta_0+1\) is larger than their total, so the sign of \(u\)'s
+gain is decided by the anchor edge: \(u\) improves exactly while the anchor
+edge is uncut. The same holds for \(\ell_u\). Once either endpoint flips,
+the anchor edge is cut and stays cut. So the pair \(\{u,\ell_u\}\) makes at
+most one flip in total.
+
+\emph{Edge vertices.} By~\eqref{eq:gain}, flipping the edge vertex \(e\)
+of \(uv\) gains \(\sigma(e)\bigl(\sigma(u)-\sigma(v)\bigr)\). This is \(0\)
+if \(uv\) is uncut. If \(uv\) is cut, it is \(2\) when \(e\) is on the side
+of \(u\) and \(-2\) otherwise. So \(e\) can flip only while \(uv\) is cut,
+and after it flips it lies on the side of \(v\) and cannot flip again until
+\(u\) or \(v\) flips.
+
+\emph{Upper bound.} Fix a starting cut \(\sigma_0\), and let
+\(\mathrm{cut}(\sigma_0)\) be the number of edges of \(G_0\) that it cuts.
+Since \(u\) and \(v\) flip at most once each, the edge \(uv\) is cut during
+at most one stretch of the run if it is uncut at the start, and during at
+most two stretches if it is cut at the start. The edge vertex \(e\) flips at
+most once per stretch. So a run from \(\sigma_0\) has at most
+\(n_0+m_0+\mathrm{cut}(\sigma_0)\le n_0+m_0+\mathrm{maxcut}(G_0)\) flips.
+
+\emph{Lower bound.} Fix a maximum cut of \(G_0\) and an order of the
+vertices of \(G_0\). Start with the vertices of \(G_0\) as in the maximum
+cut and every anchor edge uncut. Place each edge vertex \(e\) of an edge
+\(uv\) as follows.
+\begin{itemize}
+\item If \(uv\) is cut, put \(e\) on the side of \(u\), so that it can flip
+  at once.
+\item If \(uv\) is uncut, put \(e\) on the side opposite to the initial
+  side of \(u\) if \(u\) comes first in the order, and on the initial side
+  of \(u\) if \(v\) comes first. In both cases, right after the first of
+  \(u,v\) has flipped, \(uv\) is cut and \(e\) is on the current side of
+  \(u\), so \(e\) can flip.
+\end{itemize}
+First flip the edge vertices of the cut edges. Then flip the vertices of
+\(G_0\) one at a time in the order, and after each one flip all edge
+vertices that now improve. Each vertex of \(G_0\) improves when its turn
+comes, because its anchor edge is still uncut. An edge vertex of an uncut
+edge flips once, after the first of its endpoints. An edge vertex \(e\) of a
+cut edge \(uv\) flips twice. Its first flip, at the start, moves it from
+the initial side of \(u\) to the initial side of \(v\). After both
+endpoints have flipped, \(uv\) is cut again, and the new side of \(u\) is
+the initial side of \(v\), where \(e\) now lies; so \(e\) flips a second
+time. This gives \(n_0+(m_0-\mathrm{maxcut}(G_0))
++2\,\mathrm{maxcut}(G_0)\) flips.
+
+So \(\mathrm{maxcut}(G_0)\ge\kappa\) holds if and only if \(H\) has a run of
+at least \(n_0+m_0+\kappa\) flips. This reduces Max-Cut to LONG. All weights
+are \(+1\), \(-1\) or \(\Delta_0+1\le n_0\), and the hardness is strong.
+\end{proof}
+
+We can now prove the theorem.
+
+\begin{proof}[Proof of \cref{thm:Q-hard}]
+Part~1 is \cref{prop:Q-partition}, since Partition is NP-hard.
+
+For Part~2, take an instance \((G_0,\kappa)\) of Max-Cut, build \(H\) by
+\cref{prop:LONG}, and set \(L=n_0+m_0+\kappa\). We may assume
+\(\kappa\le m_0\), so \(L\le 5n_1\) where \(n_1=2n_0+m_0\) is the number of
+vertices of \(H\). Let \(R\) be the padding of \cref{lem:padding} for these
+\(n_1\) and \(L\), with the paths \(P_{13}\) unscaled, and let
+\(G=H\sqcup R\), with \(n\) vertices. All weights of \(G\) are integers of
+absolute value \(O(n)\): those of \(H\) are at most \(\Delta_0+1\le n\),
+those of \(P_{13}\) are \(1,\dots,12\), and those of the single edges are
+\(1\). Set \(\varepsilon=2\sum_e|w_e|\). Since any
+run gains at most \(2\sum_e|w_e|\), every \(5n\) improving flips meet the
+bound, so
+\[Q \iff \Lambda(G)\ge 5n \iff \Lambda(H)+5n-L\ge 5n \iff \Lambda(H)\ge L
+\iff \mathrm{maxcut}(G_0)\ge\kappa,\]
+by \cref{lem:disjoint,lem:padding,prop:LONG}. All numbers are integers of
+polynomial magnitude, so \(Q\) is strongly NP-hard.
+
+For Part~3, fix \(K\). Membership in NP is \cref{prop:finite-bit-np}. For
+hardness, recall that for \(n\) vertices the finite-bit model fixes a
+dyadic bound \(\varepsilon=2^{-k}=n^{-\Theta(K\sqrt{\log n})}\) and a grid
+step \(\delta\) with \(\delta\le\varepsilon^2/(100n)\)
+(\cref{eq:grid-step}); weights are multiples of \(\delta\) in \([-1,1]\).
+Take the integer instance \(G\) of Part~2. Adding isolated vertices to
+\(G_0\) changes neither \(\mathrm{maxcut}(G_0)\) nor the formula of
+\cref{prop:LONG}, and it keeps \(L\le 5n_1\); so we may assume that \(n\)
+is as large as we like. Multiply all weights of \(G\) by the grid step
+\(\delta\) for \(n\) vertices. This changes no run. The new weights are
+integer multiples of \(\delta\) of absolute value \(O(n)\delta<1\), hence
+grid points. Since \(G\) has \(O(n^2)\) edges, any run now gains at most
+\(2\sum_e|w_e|\le O(n^3)\delta\le O(n^2)\varepsilon^2\), and this is at
+most \(\varepsilon\) for large \(n\). With the model's own
+\(\varepsilon\), every \(5n\) improving flips therefore meet the bound,
+and as in Part~2, \(Q\) holds if and only if \(\Lambda(H)\ge L\).
+\end{proof}
+
+\subsection{Finding a slow block}\label{sec:Q:finding}
+
+This subsection shows that finding a slow block is no easier than
+deciding \(Q\), and that the obvious method, simulating FLIP, does not
+run in polynomial time.
+
+Finding a slow block is at least as hard as deciding \(Q\): an algorithm
+that finds one whenever one exists also decides \(Q\), because we can check
+its output with \(\mathsf V\).
+
+Some slow blocks are easy to find in principle. Run FLIP from any starting
+cut and record the total gain of each block of \(5n\) consecutive flips. By
+the pigeonhole argument of \cref{prop:completeness}, within \(T^*\) flips
+the run either reaches a local optimum or contains a block of total gain at
+most \(\varepsilon\). But \(T^*=n^{O(\sqrt{\log n})}\) is superpolynomial,
+so this method does not run in polynomial time. If slow blocks are hard to
+find, the hard ones must be blocks that no simulation of polynomial length
+reaches.
+
+\subsection{Refuting \texorpdfstring{$Q$}{Q} on random weights}\label{sec:Q:refuting}
+
+For the no-coincidence principle the relevant inputs are random. Fix the
+graph \(G\), and let the weights \(W_e\) be independent, each with a
+density on \([-1,1]\) bounded by \(\varphi\), and let \(\varepsilon\) be
+the principle's value. By \cref{thm:ncp}, \(Q\) is then false with high
+probability. Can an efficient algorithm certify that it is false? On
+graphs of low degree it can, because a slow block contains at least one
+flip with gain in \((0,\varepsilon]\), and such a flip is unlikely when
+there are few possible gains.
+
+\begin{proposition}\label{prop:low-degree}
+Let \(G\) have maximum degree \(\Delta\). With probability at least
+\(1-n2^\Delta\varphi\varepsilon\), no flip from any cut has gain in
+\((0,\varepsilon]\), and then \(Q(G,W)\) is false. This can be checked in
+\(O(n2^\Delta\Delta)\) arithmetic operations. With
+\(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\) the failure probability is
+\(o(1)\), for example when \(\Delta=O(\log n)\).
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:gain}, the gain of flipping \(u\) depends only on \(u\) and on
+the products \(\sigma(u)\sigma(x)\) for the at most \(\Delta\) neighbours
+\(x\) of \(u\). So over all cuts there are at most \(n2^\Delta\) possible
+gains, each a linear form \(\sum_{x\sim u}\pm W_{ux}\). If \(u\) is
+isolated, the form is \(0\). Otherwise, condition on all weights except one
+weight \(W_{ux}\) in the form; the form then lies in \((0,\varepsilon]\)
+only if \(W_{ux}\) lies in a fixed interval of length \(\varepsilon\),
+which has probability at most \(\varphi\varepsilon\). (This is
+\cref{lem:anticonc} with rank one.) A union bound over the forms gives the
+probability bound. Every flip of a slow block has gain in
+\((0,\varepsilon]\), so if no form lies there, \(Q\) is false; computing
+all forms and comparing them with \(\varepsilon\) checks this. Finally,
+\(n2^\Delta\varphi\varepsilon=n2^\Delta/n^{C\sqrt{\log n}}\), which is
+\(o(1)\) whenever \(2^\Delta=o(n^{C\sqrt{\log n}-1})\), in particular when
+\(\Delta=O(\log n)\).
+\end{proof}
+
+The algorithm never errs: whenever it reports that \(Q\) is false, \(Q\) is
+false. It succeeds with high probability over the weights, in polynomial
+time when \(\Delta=O(\log n)\).
+
+On dense graphs this argument fails. Once \(n2^\Delta\varphi\varepsilon\ge1\),
+the union bound gives nothing, and there is reason to think it cannot be
+repaired, because single tiny gains probably exist. Finding a cut where a
+vertex \(u\) has a tiny gain is an instance of number partitioning: choose
+signs for the weights at \(u\) so that their signed sum is small. For
+\(N\) numbers drawn i.i.d.\ uniformly from \([0,1]\), the Karmarkar--Karp
+differencing algorithm reaches a value of \(N^{-\Theta(\log N)}\) in
+expectation, a result of Yakir quoted in~\cite[§1]{GamarnikKizildag2021};
+for i.i.d.\ standard Gaussian numbers, the best known polynomial-time
+algorithm reaches \(2^{-\Theta(\log^2N)}\) w.h.p., and the optimum is far
+smaller~\cite{GamarnikKizildag2021}. When \(N\) is at least a fixed power
+of \(n\), as for most vertices of a dense graph, both values are far below
+\(\varepsilon=n^{-C\sqrt{\log n}}/\varphi\). These results do not cover our model, where
+the weights are independent but need not be identically distributed, and
+only their densities are bounded. Still, they suggest that on dense graphs
+some single gain is tiny.
+
+A slow block needs much more than one tiny gain. Recall the arc forms of
+\cref{lem:arc}: the sum of the gains of two consecutive flips of the same
+vertex is a linear form in the weights with coefficients in
+\(\{-2,0,2\}\). The proof of \cref{thm:ncp} extracts from a slow block a
+piece of some length \(\ell\) in which about \(\ell/\sqrt{\log n}\)
+linearly independent arc forms must lie in \((0,\varepsilon]\) at the same
+time (\cref{lem:rank}). Any hardness of refuting \(Q\) must come from this
+requirement. Whether \(Q\) can be refuted efficiently on dense graphs with
+random weights is open. So is the same question for a variant of \(Q\):
+instead of bounding the total gain of the block by \(\varepsilon\), it
+asks only that each arc sum in the block (the sum of the gains of two
+consecutive flips of the same vertex) is at most \(\varepsilon\).
+
+\begin{remark}[sketched only]
+In the real-number (BSS) model over \((\mathbb R,+,-,<)\), a
+polynomial-time algorithm for \(Q\) would imply
+NP\({}\subseteq{}\)P/poly, following the argument of Fournier and
+Koiran~\cite{FournierKoiran1997} for Knapsack; the reduction of
+\cref{prop:LONG} uses only integer constants, so it carries over to that
+model. An unconditional superpolynomial lower bound in that model would
+prove P\({}\ne{}\)PSPACE: by~\cite{FournierKoiran1997}, the classes
+\(\mathrm P^0\) and \(\mathrm{PAR}^0\) of that model coincide if and only
+if P\({}={}\)PSPACE, and \(Q\) lies in \(\mathrm{PAR}^0\).
+\end{remark}

@@ -1,0 +1,880 @@
+\section{Deciding \texorpdfstring{$P$}{P}}\label{sec:P}
+
+Given a weighted graph \((G,w)\) and a threshold \(T\), how hard is it to
+decide \(P(T)\), that is, whether some starting cut has a run of at least
+\(T\) flips? This section shows that for signed integer weights and \(T\)
+written in binary the problem is PSPACE-complete, and that it stays
+PSPACE-hard even when we only have to tell \(\Lambda(G,w)\ge T\) apart from
+\(\Lambda(G,w)<T/4\) (\cref{thm:P-pspace}). The hardness proof relies on a
+cited theorem, Tscheuschner's Enforcing Theorem, together with a small
+modification of ours that is checked on paper only. Without them we still get a
+self-contained proof that the same gap problem is NP-hard
+(\cref{prop:P-np}). With a sharper bound on garbage starts, this
+NP-hardness proof also works at the principle's own threshold
+(\cref{prop:P-Tstar}). These results are new.
+
+In this section \(T\) is part of the input, so it can be exponentially
+large, and our PSPACE-hardness reduction uses an exponential threshold.
+The principle uses the much smaller threshold
+\(T^*=n^{O(\sqrt{\log n})}\). There the same gap problem is still NP-hard
+under Karp reductions (\cref{prop:P-Tstar}), but PSPACE-hardness is
+implausible (\cref{sec:P:status}). Integer weights can be scaled into
+\([-1,1]\) by dividing by the largest absolute weight. This changes no run,
+because whether a flip is allowed depends only on the sign of its gain.
+
+\subsection{Membership, and why the literature does not settle hardness}\label{sec:P:membership}
+
+Membership is the easy half.
+
+\begin{proposition}\label{prop:P-in-pspace}
+For integer weights and \(T\) written in binary, deciding \(P(T)\) is in
+PSPACE.
+\end{proposition}
+
+\begin{proof}
+A nondeterministic machine guesses a starting cut. Then it guesses the
+flips one at a time, checks with \eqref{eq:gain} that each has positive
+gain, and counts them up to \(T\). The counter needs about \(\log_2 T\)
+bits, which is polynomial in the input length. Nondeterministic polynomial
+space equals PSPACE by Savitch's theorem. The gap version is a promise
+problem and so is no harder.
+\end{proof}
+
+The known hardness results for FLIP answer different questions
+(\cref{app:pls}). FLIP is PLS-complete under tight reductions (Schäffer and
+Yannakakis~\cite{SchafferYannakakis1991}). As a consequence, the standard
+algorithm problem is PSPACE-complete for FLIP: given a start and a fixed
+pivot rule, find the local optimum that is reached. Monien and
+Tscheuschner~\cite{MonienTscheuschner2010} show this even for maximum
+degree~4 (see also \cite[Thm~3.7.1]{Tscheuschner2012}). These results are
+about one start and one pivot rule. In contrast, \(P\) asks about
+\emph{some} start and \emph{some} choice of flips. We found no hardness
+result for this question about the longest run.
+
+The difficulty lies in the no-instances. To show that \(P\) is hard, we
+must show that on no-instances every run from every start is short. A
+reduction usually controls only the runs that begin at a well-formed
+starting cut, one that encodes something about the source problem. A
+\emph{garbage start}, a starting cut that encodes nothing meaningful, may
+still allow a long run for reasons unrelated to the source problem.
+\Cref{prop:tight} at the end of this section makes this precise: tightness
+alone cannot rule out such runs. Our reduction therefore needs a gadget
+that makes garbage starts harmless.
+
+\subsection{Field instances and the plan of the reduction}\label{sec:P:plan}
+
+The reduction works with a slightly more general problem, in which a vertex
+may also carry a fixed preference for one side. A \emph{field instance}
+\(S=(J,h)\) on a vertex set \(V\) has integer couplings \(J_{uv}=J_{vu}\)
+(with \(J_{vv}=0\)) and integer fields \(h_v\). For a state
+\(\sigma\in\{-1,1\}^V\), its potential and the local field of \(v\) are
+\[
+  E(\sigma)=\sum_{\{u,v\}}J_{uv}\sigma(u)\sigma(v)+\sum_v h_v\sigma(v),
+  \qquad
+  \phi_v(\sigma)=h_v+\sum_{u}J_{uv}\sigma(u),
+\]
+where the first sum is over unordered pairs. Flipping \(v\) changes \(E\) by
+\(-2\sigma(v)\phi_v(\sigma)\). We call the flip improving if
+\(\sigma(v)\phi_v(\sigma)<0\), so that \(E\) strictly increases. We say that
+\(v\) \emph{prefers} \(+1\) if \(\phi_v>0\) and \(-1\) if \(\phi_v<0\); an
+improving flip moves a vertex to the side it prefers. A vertex at \(+1\) is
+\emph{up}, and a vertex at \(-1\) is \emph{down}.
+
+A Max-Cut instance with weights \(w\) is the field instance \(J=-w\),
+\(h=0\); we call this its \emph{field form}. Since
+\(\mathbf 1\{\sigma(u)\ne\sigma(v)\}=(1-\sigma(u)\sigma(v))/2\), the potential is
+then \(2F_w(\sigma)\) up to an additive constant, so the two notions of
+improving flip coincide. Runs and \(\Lambda(S)\), the length of the longest
+run from any start, are defined as for Max-Cut. For a designated state
+\(t\) we write \(L_t(S)\) for the length of the longest run of \(S\) that
+starts at \(t\). Because \(E\) strictly increases, no state repeats along a
+run, so a run of a field instance on \(k\) vertices has fewer than \(2^k\)
+flips. Finally, negating \(h_j\) and every \(J_{uj}\) at one vertex \(j\) maps
+runs to runs, with \(\sigma(j)\) replaced by \(-\sigma(j)\). We call this a
+\emph{gauge change}, and use it to assume that every designated state is
+the all-\((-1)\) state.
+
+The reduction has four steps, and each of the next four lemmas does one of
+them.
+\begin{enumerate}
+\item \textbf{A hard question about one start} (\cref{lem:enforcing},
+  cited): whether some run from a given start \(q_0\) ever flips a given
+  vertex \(v\). The question concerns one fixed start, so garbage starts do
+  not matter yet.
+\item \textbf{A lock} (\cref{lem:lock}): a binary counter that is held at
+  rest until \(v\) flips. From one designated start \(t\) this turns ``\(v\)
+  flips'' into a gap between short and exponentially long runs. The gap
+  holds only for runs from \(t\).
+\item \textbf{An amplifier} (\cref{lem:amplifier}): \(N\) levels of switches
+  that let the locked instance run again from exactly \(t\), \(2^N\) times.
+  A garbage start helps only once, so it adds a bounded amount that is not
+  multiplied by \(2^N\). This step deals with garbage starts.
+\item \textbf{Removing fields} (\cref{lem:fields}): the fields become edges
+  to one extra vertex, which yields a Max-Cut instance and changes the
+  longest run by at most a factor of about~\(2\).
+\end{enumerate}
+\Cref{thm:P-pspace} composes them.
+
+\subsection{A hard question about one start}\label{sec:P:enforcing}
+
+The first step supplies the PSPACE-hardness. It is the only step that we
+do not prove in full here: it combines two cited results with a small
+modification of our own. We call it the \emph{one-start lemma}.
+
+\begin{lemma}[{cited: Tscheuschner~\cite[Thm~3.5.22 and Lemma~3.7.4]{Tscheuschner2012}, with our flag-bit modification}]\label{lem:enforcing}
+The following problem is PSPACE-hard. The input is a Max-Cut instance
+\(B\) with integer weights written in binary, a starting cut \(q_0\) of
+\(B\) and a vertex \(v\) of \(B\). The question is whether some run of \(B\)
+from \(q_0\) contains a flip of \(v\).
+\end{lemma}
+
+What is cited and what is ours is as follows. In the proof of his
+Thm~3.7.1, Tscheuschner simulates a linear-bounded automaton by FLIP under
+a fixed pivot rule (Lemma~3.7.4 there). His Enforcing Theorem
+(Thm~3.5.22 there) builds a larger instance and a start from which
+\emph{every} run that ends at a local optimum, restricted to the
+simulating vertices, is the flip sequence of that pivot rule. We use both
+results as stated. Our
+contribution is the \emph{flag bit}: we choose the encoding of the
+automaton's configurations so that one designated vertex \(v\) flips in
+the simulation if and only if the automaton halts. With the Enforcing
+Theorem, this turns halting into the question of the lemma. We also checked
+one hypothesis of the Enforcing Theorem, which needs a parity fix. The
+flag-bit modification and this check are on paper only and are not
+formalized. The derivation is in \cref{app:enforcing}.
+
+\subsection{The counter and the lock}\label{sec:P:lock}
+
+The lock needs a component with an exponentially long run from a known
+start, whose longest run from any start is not much longer. The binary
+counter provides it. It is the same gadget as the counter graph of
+\cref{prop:exp-runs}.
+
+The \emph{counter} \(D_{N'}\) is a Max-Cut instance with \(N'\) levels. Level
+\(i\) adds four vertices \(p_i,p'_i,s_i,s'_i\). For each vertex \(j\) of
+levels \(1,\dots,i-1\) (including the vertices \(p_l,p'_l,s_l,s'_l\) of
+earlier levels), let \(\rho_j\) be \(1\) plus the total absolute weight at
+\(j\) before level \(i\) is added, and let \(R=\sum_j\rho_j\). Level \(i\)
+has the edges
+\[
+  w(p_i,j)=+\rho_j,\qquad w(s_i,j)=-\rho_j\quad(j\text{ below level }i),
+  \qquad w(p_i,p'_i)=w(s_i,s'_i)=R+1 .
+\]
+So \(D_{N'}\) has \(4N'\) vertices and signed integer weights. A lower vertex
+\(j\) sees \(p_i\) and \(s_i\) with opposite weights. When \(p_i\) and \(s_i\)
+are on the same side these two edges cancel in the gain of \(j\), and the
+lower levels run as if level \(i\) were absent. When they are on different
+sides, they push \(j\) hard towards one side.
+
+The lock uses three facts about the counter: the lower bound gives the long
+run in \cref{lem:lock}(b), the upper bound controls garbage starts in
+\cref{lem:lock}(c), and the weight bound keeps the reduction polynomial.
+
+\begin{lemma}[formalized in Lean]\label{lem:counter}
+Let \(N'\ge1\). The counter \(D_{N'}\) has a run of at least
+\(2^{N'+1}-2\ge2^{N'}\) flips from the cut with all vertices on one side,
+and \(\Lambda(D_{N'})\le10\cdot2^{N'}\). Its weights have absolute value at
+most \(9^{N'}\).
+\end{lemma}
+
+\begin{proof}
+Write \(D_i\) for the first \(i\) levels and \(\Lambda_i=\Lambda(D_i)\).
+Within \(D_i\), the edge \(p_ip'_i\) outweighs all other edges at \(p_i\)
+together (their total is \(R\)), and it is the only edge at \(p'_i\). So
+once \(p_ip'_i\) is cut it stays cut, and the pair \(\{p_i,p'_i\}\) flips at
+most once in a run; likewise \(\{s_i,s'_i\}\). For a lower vertex \(j\), the
+weight \(2\rho_j\) exceeds all other weight at \(j\) within \(D_{i-1}\). So
+while \(\sigma(p_i)=\sigma(s_i)\) the lower levels run as \(D_{i-1}\), and while
+\(\sigma(p_i)\ne\sigma(s_i)\) each lower vertex flips at most once, towards
+the side that is forced. Split a run into phases according to whether
+\(\sigma(p_i)=\sigma(s_i)\). Only a flip of \(p_i\) or \(s_i\) changes this,
+so there are at most three phases; flips of \(p'_i\) and \(s'_i\) are not
+seen by the lower vertices. Hence
+\(\Lambda_i\le2\Lambda_{i-1}+2|D_{i-1}|+2=2\Lambda_{i-1}+8(i-1)+2\). Solving
+this recursion gives
+\(\Lambda_{N'}\le\sum_{i<N'}2^{N'-1-i}(8i+2)\le10\cdot2^{N'}\).
+
+For the lower bound, start with all vertices on one side. Run \(D_{i-1}\)
+for its longest run from this start, of length \(\ell_{i-1}\). Then flip
+\(p_i\), with gain at least \(R+1-R\). Now the lower vertices are pushed back
+to the original side; flip every lower vertex that is not there. Then flip
+\(s_i\), again with gain \(R+1-R=1\). Now \(p_i\) and \(s_i\) agree, the lower
+levels are all on one side, and \(D_{i-1}\) can run again. This gives
+\(\ell_i\ge2\ell_{i-1}+2\) with \(\ell_0=0\), so \(\ell_{N'}\ge2^{N'+1}-2\).
+The weight bound is proved in the formalization (in fact every weight is at
+most \(9^{N'-1}\)).
+\end{proof}
+
+We now build the lock. Its goal: a new \emph{gate vertex} \(g^*\) holds the
+counter at rest until \(v\) has flipped, and then releases it. Let \(B\),
+\(q_0\) and \(v\) be as in \cref{lem:enforcing}, with \(n_B\) vertices,
+written in field form and gauged so that \(q_0\) is all \(-1\). Multiply all
+weights of \(B\) by \(3\); this way the coupling of \(v\) to \(g^*\), of size
+\(1\), can never reverse a preference of \(v\) within \(B\). Take the counter
+\(D=D_{N'}\) in field form. Its all-\((-1)\) state has all vertices on one
+side, so it is the start of \cref{lem:counter}. Let \(\lambda_j=1+{}\)(total
+absolute weight of \(j\) in \(D\)) for \(j\in D\). Add \(g^*\), give each
+counter vertex the field \(h_j=-\lambda_j\), and set
+\[
+  J_{g^*j}=+\lambda_j\quad(j\in D),\qquad
+  h_{g^*}=\sum_{j\in D}\lambda_j,\qquad J_{g^*v}=+1 .
+\]
+Call the result \(S\) and let \(t\) be its all-\((-1)\) state: \(q_0\) on
+\(B\), the counter at its start and \(g^*\) down. The local fields explain
+the design:
+\begin{itemize}
+\item for \(j\in D\), \(\phi_j=\phi^D_j+\lambda_j(\sigma(g^*)-1)\). While
+  \(g^*\) is down every counter vertex prefers \(-1\): the counter is
+  \emph{locked}. While \(g^*\) is up the counter runs freely;
+\item \(\phi_{g^*}=\sum_{j\in D}\lambda_j(\sigma(j)+1)+\sigma(v)\). This is
+  positive whenever some counter vertex is up, and equals \(\sigma(v)\)
+  when the counter is at rest (all \(-1\));
+\item \(\phi_v=3\phi^B_v+\sigma(g^*)\), and other vertices of \(B\) are
+  unaffected.
+\end{itemize}
+So \(g^*\) can rise only after \(v\) has risen, and once it has risen and
+the counter has moved, \(g^*\) is held up by the counter itself.
+
+The lock turns the question of \cref{lem:enforcing} into a gap between
+runs from \(t\): parts~(a) and~(b). The amplifier also needs a bound on
+runs from garbage starts, part~(c), and here there is a worry. From a
+garbage start, \(v\) is not controlled by \cref{lem:enforcing}, so it might
+toggle about \(2^{n_B}\) times. If \(g^*\) followed it and released the
+counter each time, \(\Lambda(S)\) could reach about \(2^{2n_B+N'}\). This
+does not happen, because each counter vertex \(j\) that is up adds
+\(2\lambda_j\ge2\) to the field of \(g^*\), while \(v\) contributes at most
+\(1\).
+
+\begin{lemma}[formalized in Lean]\label{lem:lock}
+\leavevmode
+\begin{enumerate}
+\item[(a)] If no run of \(B\) from \(q_0\) flips \(v\), then
+  \(L_t(S)\le2^{n_B}\).
+\item[(b)] If some run of \(B\) from \(q_0\) flips \(v\), then
+  \(L_t(S)\ge2^{N'}\).
+\item[(c)] \(\Lambda(S)\le5\cdot2^{n_B}+2\Lambda(D)+|D|+1
+  \le5\cdot2^{n_B}+20\cdot2^{N'}+4N'+1\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Start at \(t\). As long as \(g^*\) and \(v\) are down, the counter is
+locked at rest and \(\phi_{g^*}=-1\), so neither moves. The field of \(v\)
+is \(3\phi^B_v-1\). Since weights are integers, it is positive only if
+\(\phi^B_v\ge1\), that is, only if flipping \(v\) up improves \(B\). So
+every run of \(S\) from \(t\) is, on \(B\), a run of \(B\) from \(q_0\), and
+by assumption \(v\) never flips in it. Nothing else moves, and no state of
+\(B\) repeats, so the run has at most \(2^{n_B}\) flips.
+
+(b) Follow a run of \(B\) from \(q_0\) up to its first flip of \(v\). This
+flip has gain \(2(3\phi^B_v-1)>0\) in \(S\). Now \(\phi_{g^*}=+1\), so \(g^*\)
+can flip up, and the counter is free at its start. By \cref{lem:counter}
+it has a run of at least \(2^{N'}\) further flips.
+
+(c) Fix a run. Let \(T_1\) be the first time at which the counter is at rest.
+Before \(T_1\), \(g^*\) prefers \(+1\), so it flips at most once. This splits
+the time before \(T_1\) into at most two segments with \(g^*\) fixed. In such
+a segment \(B\) and \(D\) do not interact: \(B\) makes fewer than \(2^{n_B}\)
+flips, and \(D\) makes at most \(|D|\) flips if it is locked and at most
+\(\Lambda(D)\) if it is free. Let \(T_2>T_1\) be the first time after \(T_1\)
+at which the counter leaves rest; this needs \(g^*\) up. On \([T_1,T_2)\) the
+counter does not move, and \(B\) together with \(g^*\) is a field instance
+on \(n_B+1\) vertices, so there are at most \(2^{n_B+1}\) flips. After
+\(T_2\), the counter runs freely and its potential strictly increases, so
+it never returns to rest. Hence \(g^*\) always prefers \(+1\) and stays up,
+and \(B\) makes at most \(2^{n_B}\) flips and \(D\) at most \(\Lambda(D)\). In
+total,
+\[
+  \underbrace{2\cdot2^{n_B}+1+|D|+\Lambda(D)}_{\text{before }T_1}
+  +\underbrace{2^{n_B+1}}_{[T_1,T_2)}
+  +\underbrace{2^{n_B}+\Lambda(D)}_{\text{after }T_2}
+  =5\cdot2^{n_B}+2\Lambda(D)+|D|+1 .
+\]
+The second inequality follows from \cref{lem:counter} and \(|D|=4N'\).
+\end{proof}
+
+\subsection{The amplifier}\label{sec:P:amplifier}
+
+The lock gives a gap only for runs from \(t\); a garbage start of \(S\) may
+have a run of length \(\Lambda(S)\), which is about \(20\cdot2^{N'}\) even on
+no-instances. The amplifier fixes this by multiplying the runs from \(t\) by
+\(2^N\) while adding \(\Lambda(S)\) only once. We describe the levels, then
+the rules that the weights must realize and how they do it, and then state
+the lemma and outline its proof. The weights themselves and the full proof
+are in \cref{app:amplifier}.
+
+\paragraph{Levels and switches.} Let \(S\) be any field instance with
+designated state \(t\equiv-1\); we call \(S\) the \emph{base}. We stack \(N\)
+levels on it, numbered \(1,\dots,N\) from the bottom. Level \(i\) has three
+\emph{switch vertices} \(x_i,y_i,z_i\), and each switch is joined to every
+vertex below its level: the base vertices and the switches of lower levels.
+The state of level \(i\) is the triple \((\sigma(x_i),\sigma(y_i),\sigma(z_i))\).
+Level \(i\) acts on each lower vertex \(j\) through the number
+\[
+  \theta_i=\sigma(x_i)+\sigma(y_i)-2\sigma(z_i)\in\{-4,-2,0,2,4\}:
+\]
+it adds \(-\rho^i_j\theta_i\) to the local field of \(j\), for a positive
+weight \(\rho^i_j\) (the weight of level \(i\) at \(j\)). So \(\theta_i>0\) pushes the part below
+towards \(t\), \(\theta_i<0\) pushes it away, and \(\theta_i=0\) has no
+effect. We call level \(i\) \emph{off} if \(\theta_i=0\) and \emph{on}
+otherwise. The eight states are:
+\[
+\setlength{\arraycolsep}{4pt}
+\begin{array}{c|cccc|cccc}
+ & \pi_0 & \pi_1 & \pi_2 & \pi_3 & \multicolumn{4}{c}{\text{garbage}}\\
+\hline
+(x_i,y_i,z_i) & {-}{-}{-} & {+}{-}{-} & {+}{+}{-} & {+}{+}{+}
+  & {-}{+}{-} & {-}{-}{+} & {+}{-}{+} & {-}{+}{+}\\
+\theta_i & 0 & 2 & 4 & 0 & 2 & -4 & -2 & -2
+\end{array}
+\]
+The four states \(\pi_0,\dots,\pi_3\) are \emph{proper}; the other four are
+\emph{garbage}, and they can occur only from a garbage start. The table
+shows that the off states are exactly \(\pi_0\) and \(\pi_3\), and that every
+garbage state is on. A \emph{free period} is a maximal time interval during
+which every level is off. During a free period the base moves exactly like
+\(S\) alone.
+
+\paragraph{The rules.} Write \(\Theta_{>i}=\sum_{k>i}\theta_k\) for the pull
+of the levels above \(i\); it is even, so \(\Theta_{>i}\le0\) or
+\(\Theta_{>i}\ge2\). Write \(M_i\) for the total weight \(\rho^i_j\) of the
+vertices \(j\) below level \(i\) that are up. So \(M_i=0\) exactly when the
+base is at \(t\) and every switch below level \(i\) is down; we then say
+that the part below level \(i\) is \emph{at rest}. The weights are chosen so
+that the preference of a switch depends only on its level-mates, on the
+sign of \(\Theta_{>i}\), and on whether \(M_i=0\):
+\begin{itemize}
+\item[(Rx)] \(x_i\) prefers \(+1\) iff \(y_i\) is up or \(\Theta_{>i}\le0\);
+\item[(Ry)] \(y_i\) prefers \(+1\) iff \(z_i\) is up, or else \(x_i\) is up,
+  \(\Theta_{>i}\le0\) and \(M_i=0\);
+\item[(Rz)] \(z_i\) prefers \(+1\) iff \(y_i\) is up and \(\Theta_{>i}\le0\).
+\end{itemize}
+A base vertex follows the \emph{base rule}: if every level is off, it
+prefers what it prefers in \(S\); otherwise it is pushed by the highest
+level that is on, towards \(-1\) if that level has \(\theta>0\) and towards
+\(+1\) if it has \(\theta<0\). Each switch has a role. Raising \(x_i\) turns
+the level on, so that it pushes everything below back to rest. Raising
+\(y_i\) is the \emph{reset check}: it is possible only when the part below
+is at rest. Raising \(z_i\) turns the level off again, so that the part
+below is free, while \(y_i\) stays up and the check is not repeated. For a
+proper level the rules give these moves:
+\[
+\begin{array}{llll}
+  \text{move} & \text{states} & \text{switch} & \text{allowed iff}\\
+  \hline
+  U_1 & \pi_0\to\pi_1 & x_i\text{ up} & \Theta_{>i}\le0\\
+  U_2 & \pi_1\to\pi_2 & y_i\text{ up} & \Theta_{>i}\le0\text{ and }M_i=0\\
+  U_3 & \pi_2\to\pi_3 & z_i\text{ up} & \Theta_{>i}\le0\\
+  \bar U_3 & \pi_3\to\pi_2 & z_i\text{ down} & \Theta_{>i}\ge2\\
+  \bar U_2 & \pi_2\to\pi_1 & y_i\text{ down} & \Theta_{>i}\ge2\text{ or }M_i>0\\
+  \bar U_1 & \pi_1\to\pi_0 & x_i\text{ down} & \Theta_{>i}\ge2
+\end{array}
+\]
+
+An \emph{up-cycle} \(U_1U_2U_3\) takes a level from \(\pi_0\) to \(\pi_3\).
+Its middle move is the reset check, so each completed up-cycle starts a new
+free period, and it starts it from \(t\). The reverse \emph{down-cycle}
+\(\bar U_3\bar U_2\bar U_1\) is possible only while a higher level is on
+(the single move \(\bar U_2\) is also possible while the part below is not
+at rest). Because of this the levels nest like the digits of a binary
+counter: level \(i\) completes at most \(2^{N-i}\) up-cycles. Counting the
+first period, the base gets at most
+\[
+  1+\sum_{i=1}^N2^{N-i}=2^N
+\]
+free periods, all starting from \(t\) except possibly the first one when
+the start is garbage.
+
+\paragraph{Weights.} The weights are written out in
+\cref{sec:amp:weights}; here we only say how they enforce the rules. Each
+level is built on top of the lower ones and is much heavier than everything
+below it. At a base vertex, a level that is on outweighs \(S\) and all lower
+levels together; this gives the base rule. A switch \(s\) of level \(i\) is
+pulled by every higher level with a weight \(\kappa_s\) of its own, its
+\emph{pull weight}. The pull weights \(\kappa_{x_i}\) and \(\kappa_{z_i}\) exceed the largest pull from the
+part below, so a higher level that is on overrides the part below at
+\(x_i\) and \(z_i\). The pull weight \(\kappa_{y_i}=q^{N-i}\), with \(q=2N+1\), is
+small instead: every vertex \(j\) below level \(i\) has
+\(\rho^i_j\ge q\kappa_{y_i}\), so a single up vertex below level \(i\) beats
+any pull from above on \(y_i\). This makes the reset check exact. Strong
+couplings inside a level make \(x_i\) follow an up \(y_i\), let an up \(z_i\)
+hold \(y_i\) up and a down \(y_i\) hold \(z_i\) down, and the fields set the
+thresholds in (Rx)--(Rz). We write \(A_N(S)\) for the result. It has
+\(|S|+3N\) vertices, and all its weights have
+\(O(N\log N+\log|S|+\log\max_j\omega_j)\) bits, where
+\(\omega_j=|h_j|+\sum_u|J_{uj}|\) is the total absolute weight at a base
+vertex \(j\) in \(S\).
+
+\paragraph{The lemma.} The amplifier multiplies the runs from \(t\) by
+\(2^N\), and adds the runs from garbage starts only once.
+
+\begin{lemma}[proof in \cref{app:amplifier}; formalized in Lean for \(t\equiv-1\)]\label{lem:amplifier}
+For every field instance \(S\) with designated state \(t\) and every
+\(N\ge1\),
+\[
+  2^NL_t(S)\;\le\;\Lambda(A_N(S))\;\le\;7^N(|S|+1)+2^N\bigl(L_t(S)+|S|\bigr)+\Lambda(S).
+\]
+\end{lemma}
+
+The construction assumes \(t\equiv-1\), and so does the Lean version. For
+a general \(t\) we first apply the gauge change of \cref{sec:P:plan} to
+\(S\). It maps runs to runs, so \(L_t(S)\), \(\Lambda(S)\) and \(|S|\) do
+not change, and the general case follows.
+
+In words: the longest run of \(A_N(S)\) is at least \(2^N\) times the longest
+run of \(S\) from \(t\). It is at most that much, plus an overhead for the
+switches and for pushing the base back to \(t\), plus \emph{one} copy of the
+longest run of \(S\) from any start. The factor \(7^N\) is
+crude.\footnote{Exhaustive search for \(N=1,\dots,5\) finds at most
+\(4,19,47,117,265\) switch flips in a run, which suggests an overhead closer
+to \(2^N\).}
+
+\paragraph{Outline of the proof.} The lower bound is a schedule. From \(t\)
+with all levels in \(\pi_0\), run \(S\) for its longest run from \(t\). Then
+make \(U_1\) at level~1; it pushes the base back to \(t\). Then make \(U_2\)
+and \(U_3\), which frees the base at \(t\), and run \(S\) again. This doubles
+the run. Level~2 doubles that schedule in the same way, and so on, giving
+\(2^N\) copies of the run of \(S\) from \(t\).
+
+For the upper bound, all the work is to show that the rules above hold and
+that a garbage start costs only an additive amount. The proof in
+\cref{app:amplifier} goes as follows.
+\begin{enumerate}
+\item \emph{Local rules.} The weights give (Rx)--(Rz) and the base rule
+  (\cref{cl:switch-rules,cl:base-rule}). From then on the proof uses only
+  these rules. A proper level stays proper and moves only by the six moves
+  above (\cref{cl:proper-closed}).
+\item \emph{After the first all-off time.} Let \(\tau_0\) be the first time
+  at which every level is off. Garbage states are on, so the base is never
+  free before \(\tau_0\), and from \(\tau_0\) on all levels are proper. Two
+  facts control the up-cycles after \(\tau_0\). A level that has passed the
+  reset check holds everything below it at rest until it moves on
+  (\cref{cl:freeze}). A level that re-entered \(\pi_2\) from above, without a
+  reset check, never completes the up-cycle from there (\cref{cl:no-stale}).
+  Together they show that every free period after \(\tau_0\), except the one
+  that begins at \(\tau_0\), starts at \(t\), and that there are at most
+  \(2^N\) free periods (\cref{cl:free-periods}).
+\item \emph{Switch flips from any start.} Before \(\tau_0\) levels may be in
+  garbage states, and the argument above does not apply. Instead, as long
+  as no higher switch flips, the switches of a level flip at most \(6\) times
+  (\cref{cl:window}). By induction from the top, all switches together flip
+  at most \(7^N-1\) times (\cref{cl:switch-total}).
+\item \emph{The count.} Between two switch flips, a base vertex that is not
+  free flips at most once. Free periods contribute one run of \(S\) from an
+  arbitrary state and at most \(2^N-1\) runs from \(t\).
+\end{enumerate}
+This is why garbage costs only additively: a garbage start affects only the
+first free period and the switch flips, and neither is multiplied by
+\(2^N\).
+
+\subsection{Removing fields, and the main theorem}\label{sec:P:main}
+
+The last step returns from field instances to Max-Cut. The fields become
+edges to one extra \emph{ground vertex} \(g\). We need \(g\) to keep one
+side, so we attach it to a heavy leaf.
+
+\begin{lemma}[formalized in Lean]\label{lem:fields}
+Let \((J,h)\) be a field instance on \(V\). Let \(G\) have vertex set
+\(V\cup\{g,\ell\}\) and weights \(w_{uv}=-J_{uv}\), \(w_{gv}=-h_v\) and
+\(w_{g\ell}=\Omega\), where \(\Omega>\sum_v|h_v|\). Then
+\(\Lambda_{\mathrm{field}}\le\Lambda_{\mathrm{cut}}\le2\Lambda_{\mathrm{field}}+1\),
+where \(\Lambda_{\mathrm{field}}=\Lambda(J,h)\) and
+\(\Lambda_{\mathrm{cut}}=\Lambda(G,w)\).
+\end{lemma}
+
+\begin{proof}
+Put \(\sigma'(v)=\sigma(v)\sigma(g)\) for \(v\in V\). The local field of \(v\)
+in \(G\), multiplied by \(\sigma(g)\), is its field-model local field at
+\(\sigma'\). So a flip of \(v\in V\) is improving in \(G\) iff it is improving
+in the field instance at \(\sigma'\). The edge \(g\ell\) outweighs everything
+else at \(g\) and is the only edge at \(\ell\). So \(g\) or \(\ell\) can flip
+only while \(g\ell\) is uncut, and afterwards \(g\ell\) stays cut. Hence a run
+contains at most one flip of \(g\) or \(\ell\). Before and after that flip
+the run is a run of the field instance; a flip of \(g\) replaces \(\sigma'\) by
+\(-\sigma'\), which is just another state. This gives the upper bound. For
+the lower bound, take a longest run of the field instance from a state
+\(\sigma'_0\). Start \(G\) at \(\sigma(g)=+1\), \(\sigma(\ell)=-1\) and
+\(\sigma=\sigma'_0\) on \(V\). Then \(g\) and \(\ell\) never move, \(\sigma'=\sigma\)
+on \(V\) throughout, and the same flips are improving in \(G\).
+\end{proof}
+
+We can now state and prove the main result. A yes-instance has a run of at
+least \(T\) flips; on a no-instance every run from every start has fewer
+than \(T/4\).
+
+\begin{theorem}[conditional on the cited \cref{lem:enforcing}]\label{thm:P-pspace}
+Deciding \(P(T)\) for graphs with signed integer weights and a threshold
+\(T\), all written in binary, is PSPACE-complete. It remains PSPACE-hard
+under the promise that either \(\Lambda(G,w)\ge T\) or \(\Lambda(G,w)<T/4\).
+The same holds with the weights scaled into \([-1,1]\).
+\end{theorem}
+
+Hardness relies on the cited Enforcing Theorem (\cref{lem:enforcing}),
+including our flag-bit modification, which is checked on paper only. The
+steps after it are proved here, and the map they compose is formalized in
+Lean together with its size bounds; membership and the polynomial running
+time are not formalized (\cref{sec:P:status}). Since PSPACE is closed under
+complement, the gap problem is both NP-hard and coNP-hard. Both halves
+also have proofs without the citation: NP-hardness by \cref{prop:P-np}
+below, and coNP-hardness by the forced counter of \cref{app:nqp}, a gadget
+whose flag vertex can flip only if a given formula is unsatisfiable
+(\cref{cor:fc-conp}).
+
+\begin{proof}
+Membership is \cref{prop:P-in-pspace}. For hardness, take an instance
+\((B,q_0,v)\) of \cref{lem:enforcing} with \(n_B\) vertices. Build the lock
+\(S\) with \(N'=n_B+40\); it has \(|S|=n_B+1+4N'=5n_B+161\) vertices. Build
+the amplifier \(A=A_N(S)\) with \(N=10\) levels, which adds \(3N=30\)
+vertices, and turn it into a Max-Cut instance \(G\) by \cref{lem:fields},
+which adds \(2\) more. Output \(G\), with \(5n_B+193\) vertices, and
+\(T=2^{N+N'}=2^{n_B+50}\). This is computable in polynomial time. The
+counter weights are at most \(9^{N'}\) (\cref{lem:counter}), so all weights
+of \(S\) have \(O(n_B)\) bits plus the bits of \(B\). With \(N=10\), the
+weights of the amplifier have \(O(\log|S|+\log\max_j\omega_j)\) bits, which
+is again polynomial.
+
+\emph{Yes-instances.} By \cref{lem:lock}(b), \(L_t(S)\ge2^{N'}\). By
+\cref{lem:amplifier,lem:fields},
+\(\Lambda(G)\ge\Lambda(A)\ge2^{10}\cdot2^{n_B+40}=T\).
+
+\emph{No-instances.} By \cref{lem:lock}(a) and (c), \(L_t(S)\le2^{n_B}\) and
+\(\Lambda(S)\le5\cdot2^{n_B}+20\cdot2^{n_B+40}+4n_B+161\). By
+\cref{lem:amplifier},
+\[
+  \Lambda(A)\le7^{10}(5n_B+162)+2^{10}\bigl(2^{n_B}+5n_B+161\bigr)
+  +5\cdot2^{n_B}+20\cdot2^{n_B+40}+4n_B+161 .
+\]
+The dominant term is \(20\cdot2^{n_B+40}\), from \(\Lambda(S)\), which the
+amplifier adds only once. Using \(7^{10}<2^{29}\) and
+\(5n_B+162\le2^{n_B+8}\), the first term is less than \(2^{n_B+37}\), and the
+other terms except the dominant one sum to less than \(2^{n_B+19}\). So
+\(\Lambda(A)<20\cdot2^{n_B+40}+2^{n_B+38}<2^{n_B+45}\). By
+\cref{lem:fields}, \(\Lambda(G)\le2\Lambda(A)+1<2^{n_B+46}\), which is less
+than \(T/4=2^{n_B+48}\).
+
+So the map is a reduction from the problem of \cref{lem:enforcing} to the
+gap problem, and hence to \(P(T)\). Scaling the weights into \([-1,1]\)
+changes no run.
+\end{proof}
+
+The arithmetic even gives fewer than \(T/16\) flips; we state \(T/4\), the
+form that is formalized.
+
+\subsection{A self-contained NP-hardness proof}\label{sec:P:np}
+
+\Cref{lem:enforcing} is the only step that we cite. The next result follows
+from \cref{thm:P-pspace}; its point is that it does not need the citation.
+
+\begin{proposition}[the gap map is formalized in Lean]\label{prop:P-np}
+Without using \cref{lem:enforcing}: the gap problem of \cref{thm:P-pspace}
+is NP-hard under Karp reductions, by a reduction from Independent Set.
+\end{proposition}
+
+\begin{proof}
+Let \(G_0\) be a graph with \(n_0\) vertices and let \(k\le n_0\) be the
+target size. In place of \(B\) we use one vertex \(u\) per vertex of \(G_0\),
+with \(J_{uu'}=-3\) for each edge of \(G_0\) and \(h_u=3(1-\deg u)\). We
+couple the gate vertex \(g^*\) to every \(u\) with \(J_{g^*u}=+1\), and set
+\(h_{g^*}=\sum_j\lambda_j+n_0-2k+1\); the counter part is as in the lock,
+with \(N'=n_0+40\). With the counter at rest, writing \(\#\) for the number
+of vertices \(u\) that are up,
+\[
+  \phi_u=3\bigl(1-2\,\#\{\text{neighbours of }u\text{ that are up}\}\bigr)+\sigma(g^*),
+  \qquad
+  \phi_{g^*}=2(\#-k)+1 .
+\]
+From \(t\equiv-1\), a vertex \(u\) can rise only if none of its neighbours
+is up, and it never falls. So the vertices that are up always form an
+independent set, and every independent set can be reached. The gate vertex
+\(g^*\) can rise if and only if at least \(k\) vertices are up. Hence, if
+\(\alpha(G_0)\ge k\), the counter is released and \(L_t\ge2^{N'}\); otherwise
+\(L_t\le n_0\). Part~(c) of \cref{lem:lock} holds with \(n_B=n_0\) by the
+same proof. The proof needs that an up counter vertex \(j\) still keeps
+\(g^*\) up: it adds \(2\lambda_j\) to the field of \(g^*\), while the vertices
+\(u\) and the offset \(n_0-2k+1\) together lower it by at most \(2k-1\). This
+needs \(\lambda_j\ge k\) for every counter vertex \(j\). It holds because
+\(\lambda_j\ge2\cdot3^{N'-1}\) for every \(j\in D_{N'}\). Indeed, when level
+\(i\) is added, a lower vertex \(j\) gains the two edges to \(p_i\) and
+\(s_i\), of weight \(\rho_j\) each, so its value \(1+{}\)(total absolute
+weight) goes from \(\rho_j\) to \(3\rho_j\). A vertex of level~1 has value
+\(2\) once its own level is built, and a vertex of a higher level \(i\) has
+value at least \(R+2>2\cdot3^{i-1}\) then. So the minimum is
+\(2\cdot3^{N'-1}\), attained at level~1, and with \(N'=n_0+40\) it far
+exceeds \(n_0\ge k\). The arithmetic in
+the proof of \cref{thm:P-pspace} then gives the gap \(T\) versus \(T/4\),
+with \(T=2^{n_0+50}\).
+\end{proof}
+
+\subsection{NP-hardness at the principle's threshold}\label{sec:P:Tstar}
+
+The results so far use a threshold \(T=2^{n_0+50}\), exponential in the
+size of the instance. The principle asks about the fixed, much smaller
+threshold \(T^*(n,m)=5n(\lfloor2m/\varepsilon\rfloor+1)\) of
+\cref{sec:prelim-PQ}. The next result shows that the gap problem stays
+NP-hard there. The hardness is a genuine gap and does not hide in the
+low-order digits of the run length: on yes-instances some run has at least
+\(T^*\) flips, and on no-instances every run from every start has fewer
+than \(T^*/4\). The new ingredient is a bound on the runs of the
+Independent Set lock of \cref{prop:P-np} from \emph{every} start, not only
+from \(t\). Apart from the runs of the counter itself, this bound is
+polynomial.
+
+\begin{proposition}[proved in \cref{app:Tstar}; not formalized]\label{prop:P-Tstar}
+Let the constants \(C\) and \(\varphi\) in \(T^*\) be rational. Given a
+graph \(G\) with \(n\) vertices, \(m\) edges and rational weights in
+\([-1,1]\), it is NP-hard under Karp reductions, by a reduction from
+Independent Set, to tell \(\Lambda(G,w)\ge T^*(n,m)\) apart from
+\(\Lambda(G,w)<T^*(n,m)/4\). In particular, deciding \(P=P(T^*)\) is NP-hard.
+The reduction maps a graph on \(n_0\) vertices to a graph on
+\(n_0+O(\log^{3/2}n_0)\) vertices, for large \(n_0\).
+\end{proposition}
+
+\emph{Proof idea.} We reuse the lock of \cref{prop:P-np}, the amplifier
+with \(N=10\) levels and field removal, but give the counter only
+\(N'=\log_2T^*-O(1)=O(\log^{3/2}n)\) levels. Then we add isolated vertices
+and zero-weight edges until the graph is complete on \(n\) vertices; this
+changes no run, and it makes \(T^*\) a function of \(n\) alone, so that
+\(n\) and \(N'\) can be chosen consistently. Yes-instances have a run of at
+least \(2^{N'+11}\) flips, and \(T^*\le2^{N'+11}<2.07\,T^*\). For no-instances, the bound of
+\cref{lem:lock}(c) is too weak: its term \(5\cdot2^{n_0}\), which counts the
+states of the selection part, would force \(N'\ge n_0\) and a
+superpolynomial instance. The fix is that the selection vertices carry the
+potential \(|U|-2e(U)\), where \(U\) is the set of up selection vertices
+and \(e(U)\) the number of edges inside it. This potential increases with
+every flip of a selection vertex and has range \(n_0+2m_0\). So from any
+start the lock has at most \(2n_0+4m_0+2+4N'+\Lambda(D_{N'})\) flips, and the
+no-case ends below \(0.13\,T^*\). \Cref{app:Tstar} gives the full proof.
+
+\paragraph{A fine-grained consequence.} The Exponential Time Hypothesis is
+reported to be false~\cite{BrunnerEtAl2026SH}, so we use the weaker
+Satisfiability Hypothesis (SH) of Stearns and Hunt in the form of
+Brunner et al.~\cite{BrunnerEtAl2026SH}: for every \(\delta>0\), CNF-SAT on
+inputs of length \(L\) has no \(O(2^{L^{1-\delta}})\)-time algorithm. Their
+exponent transfer \cite[Thm~3.1]{BrunnerEtAl2026SH} says that a
+polynomial-time many-one reduction from 3SAT with \(s\) variables and
+clauses together to instances with a parameter \(N\le s^{b+o(1)}\) rules out,
+under SH, algorithms with running time \(2^{O(N^{1/b-\delta})}L^{O(1)}\) for
+every \(\delta>0\), where \(L\) is the input length.
+
+\begin{corollary}[proved from the cited Thm~3.1 of~\cite{BrunnerEtAl2026SH}]\label{cor:P-Tstar-SH}
+Assume SH. Then for every \(\delta>0\), no algorithm tells
+\(\Lambda(G,w)\ge T^*\) apart from \(\Lambda(G,w)<T^*/4\), and in particular
+no algorithm decides \(P\), in time \(2^{O(n^{1-\delta})}L^{O(1)}\) on
+instances with \(n\) vertices and input length \(L\).
+\end{corollary}
+
+\begin{proof}
+The standard reduction from 3SAT with \(s\) variables and clauses to
+Independent Set produces \(O(s)\) vertices~\cite[Table~1]{BrunnerEtAl2026SH}.
+Composed with \cref{prop:P-Tstar}, it is a polynomial-time many-one
+reduction from 3SAT to the gap problem with
+\(n=O(s)+O(\log^{3/2}s)=O(s)\) vertices. Apply
+\cite[Thm~3.1]{BrunnerEtAl2026SH} with the parameter \(N=n\) and \(b=1\); by
+\cite[Section~5]{BrunnerEtAl2026SH} the same holds for the gap version.
+\end{proof}
+
+Up to \(\delta\), this matches the trivial algorithm, which finds a longest
+path in the acyclic graph of improving flips on the \(2^n\) cuts in time
+\(2^nL^{O(1)}\). Measured in the input length \(L\) instead of \(n\), the
+corollary is weaker, because the padding to a complete graph makes
+\(L\) about \(n^2\); Thm~3.1 then rules out only
+\(2^{O(L^{1/2-\delta})}\). The core of the reduction has only
+\(m_0+O(n_0+\log^3n_0)\) edges, and the graphs produced from 3SAT have
+\(m_0=O(n_0)\). So padding to a linear number of edges instead should
+give the same bound \(2^{O(L^{1-\delta})}\) in \(L\). We
+have not redone the constants of \cref{app:Tstar} for that variant.
+
+\subsection{Tight reductions cannot control garbage starts}\label{sec:P:tight}
+
+Finally we return to the difficulty from \cref{sec:P:membership}. The
+known hardness results for FLIP use tight reductions (\cref{app:pls}).
+We define them, see which runs they control, and then show that tightness
+alone cannot give hardness of \(P\).
+
+Recall from \cref{app:pls} that a PLS problem has instances, a finite set
+of solutions for each instance, an objective and a neighbourhood. The
+\emph{transition graph} \(\mathrm{TG}(x)\) of an instance \(x\) has the
+solutions as vertices and an arc \(s\to s'\) whenever \(s'\) is a neighbour
+of \(s\) with strictly better objective. For FLIP the solutions are cuts,
+the arcs are improving flips, and the directed paths are runs. A \emph{PLS
+reduction} from a problem \(\Pi\) to a problem \(\Pi'\) is a pair of
+polynomial-time maps: \(f\) sends an instance \(x\) of \(\Pi\) to an
+instance \(f(x)\) of \(\Pi'\), and the \emph{map back} \(\psi\) sends a
+solution \(s\) of \(f(x)\) to a solution \(\psi(x,s)\) of \(x\), such that
+\(\psi(x,s)\) is a local optimum of \(x\) whenever \(s\) is a local optimum
+of \(f(x)\). Following Schäffer and
+Yannakakis~\cite{SchafferYannakakis1991}, the reduction is \emph{tight} if
+for every instance \(x\) there is a set \(\mathcal R(x)\) of solutions of
+\(f(x)\), the \emph{designated solutions}, such that:
+\begin{itemize}
+\item[(T1)] \(\mathcal R(x)\) contains every local optimum of \(f(x)\);
+\item[(T2)] for every solution \(p\) of \(x\), a designated solution \(q\)
+  with \(\psi(x,q)=p\) can be computed in polynomial time;
+\item[(T3)] if \(\mathrm{TG}(f(x))\) has a directed path from
+  \(q\in\mathcal R(x)\) to \(q'\in\mathcal R(x)\) with no designated
+  solution in its interior, then \(\psi(x,q)=\psi(x,q')\) or
+  \(\mathrm{TG}(x)\) has an arc from \(\psi(x,q)\) to \(\psi(x,q')\).
+\end{itemize}
+By (T1) and (T3), a run of \(f(x)\) from a designated solution \(q\) to a
+local optimum maps back to an improving path of \(x\) from \(\psi(x,q)\) to
+a local optimum, with at most as many steps. So if every improving path
+from \(p\) is long, then so is every such run from a designated \(q\) with
+\(\psi(x,q)=p\). The conditions say nothing about runs from cuts that are
+not designated, and the next proposition exploits this. It concerns FLIP
+with signed weights, the model of this text, because the counter has
+negative weights.
+
+\begin{proposition}\label{prop:tight}
+Let \((f,\psi)\) be a tight PLS reduction, with designated solutions
+\(\mathcal R\), from a PLS problem \(\Pi\) to FLIP with signed integer
+weights, and let \(N'\) be a polynomial. For an instance \(x\) of \(\Pi\),
+let \(f'(x)\) be the disjoint union of \(f(x)\) and the counter
+\(D_{N'(|x|)}\), let \(\psi'(x,(\sigma,c))=\psi(x,\sigma)\) for a cut
+\(\sigma\) of \(f(x)\) and a cut \(c\) of the counter, and let
+\(\mathcal R'(x)=\mathcal R(x)\times\{\text{all cuts of }D_{N'(|x|)}\}\).
+Then \((f',\psi')\) is a tight PLS reduction from \(\Pi\) to FLIP with
+signed integer weights, with designated solutions \(\mathcal R'\), and
+\(\Lambda(f'(x))\ge2^{N'(|x|)}\) for every instance \(x\).
+\end{proposition}
+
+\begin{proof}
+The maps \(f'\) and \(\psi'\) run in polynomial time, since the counter
+has \(4N'\) vertices and weights of \(O(N')\) bits (\cref{lem:counter}).
+The two components of \(f'(x)\) share no edge, so a flip in one does not
+change the gains in the other. In particular, if \((\sigma,c)\) is a local
+optimum of \(f'(x)\), then \(\sigma\) is a local optimum of \(f(x)\). Hence
+\(\psi'\) maps local optima to local optima, and (T1) holds for
+\(\mathcal R'\) because it holds for \(\mathcal R\). For (T2), extend the
+designated solution \(q\) given for \(p\) by the all-\((-1)\) cut of the
+counter.
+
+For (T3), take a run of \(f'(x)\) from \((\sigma,c)\in\mathcal R'(x)\) to
+\((\sigma',c')\in\mathcal R'(x)\) with no designated cut in its interior.
+Delete its flips of counter vertices. What remains is a run
+\(\sigma=\sigma_0,\sigma_1,\dots,\sigma_m=\sigma'\) of \(f(x)\). If \(m=0\),
+then \(\psi'\) takes the same value at both ends. Otherwise each
+\(\sigma_k\) with \(0<k<m\) is the \(f(x)\)-part of a cut in the interior of
+the original run, which is not in \(\mathcal R'(x)\); so \(\sigma_k\notin
+\mathcal R(x)\). Tightness of \((f,\psi)\) then gives the required arc from
+\(\psi(x,\sigma)\) to \(\psi(x,\sigma')\), or equality. Finally, by
+\cref{lem:counter} the counter alone has a run of at least \(2^{N'}\)
+flips, and so does \(f'(x)\).
+\end{proof}
+
+So \(P(2^{N'})\) holds on every image, and the reduction tells us nothing
+about \(P\). The long run lives in a part of the instance that the
+designated solutions do not constrain; it is a garbage start in the sense
+of \cref{sec:P:membership}. This is why the amplifier, which makes garbage
+starts harmless, is needed. For FLIP with nonnegative weights the same
+argument would need a gadget with nonnegative weights and exponentially
+long runs in place of the counter; we have not worked this out.
+
+\subsection{Status and open questions}\label{sec:P:status}
+
+The lock, the counter, the amplifier, field removal, their composition and
+the Independent Set reduction are proved here: the lock and the counter in
+\cref{sec:P:lock}, the amplifier in \cref{app:amplifier}, field removal and
+the composition in \cref{sec:P:main}, and the Independent Set reduction in
+\cref{sec:P:np}. The switch rules of the amplifier are also checked
+exhaustively by computer for small \(N\) (\texttt{scripts/hardness/} in the
+repository of this write-up). These results are also formalized in Lean~4
+(\texttt{lean/} in the same repository), with no \texttt{sorry} and only the
+standard axioms. In detail, the formalization covers:
+{\sloppy
+\begin{itemize}
+\item the counter (\texttt{counter\_lower}, \texttt{lemmaEightUpper},
+  \texttt{counter\_wb\_succ}), the lock (\texttt{lockB\_noflip\_two\_pow},
+  \texttt{lockB\_flip}, \texttt{lock\_lam\_le}), the amplifier for
+  \(t\equiv-1\) (\texttt{theoremA\_field}) and field removal
+  (\texttt{Field.lemmaM});
+\item the composed gap maps of \cref{thm:P-pspace,prop:P-np}, including the
+  gauge change from an arbitrary start \(q_0\), the vertex count
+  \(5n_B+193\), the bound \(2^{7n_B+222}(1+X)\) on all weights when the
+  weights of \(B\) are at most \(X\), and the translation to \(P\) for a
+  graph with weights in \([-1,1]\) (\texttt{theoremC\_sized},
+  \texttt{theoremC\_P\_gauge}, \texttt{theoremD\_sized},
+  \texttt{theoremD\_P}).
+\end{itemize}
+}
+Not formalized are \cref{lem:enforcing}, membership
+(\cref{prop:P-in-pspace}), the fact that the maps run in polynomial time
+(Lean bounds the size of their output but has no cost model),
+\cref{prop:tight}, \cref{prop:P-Tstar}, and the results of
+\cref{app:nqp}, which are proved on paper there (its new gadget is also
+checked by computer on small instances). \Cref{prop:P-Tstar} is proved in
+\cref{app:Tstar}; it uses \cref{lem:counter,lem:amplifier,lem:fields}
+exactly as stated, and its new parts, the bound on the lock from every
+start and the arithmetic at \(T^*\), are on paper only. \Cref{lem:enforcing} is cited. We re-checked about 40\%
+of the proof of the Enforcing Theorem line by line and found fixable gaps,
+nothing fatal. We also checked the hypothesis on ordinary partitions, which
+needs the parity fix described in \cref{app:enforcing}. Later work builds on the related degree-4
+construction of Monien and Tscheuschner~\cite{MonienTscheuschner2010}, for
+example Kaznatcheev and Volgering~\cite{KaznatcheevVolgering2026}, though
+not on the Enforcing Theorem itself. Our flag-bit modification is checked
+on paper only.
+
+Several questions remain open.
+\begin{itemize}
+\item \emph{Nonnegative weights.} The reduction uses negative weights. We
+  know no way to remove the signs that preserves the gap.
+\item \emph{Is \(P\) at the principle's threshold outside NP?} This is the
+  question that matters for the principle: if \(P=P(T^*)\) were in NP, then
+  \(P\) itself would have short certificates, and the detour through \(Q\)
+  would not be needed. \Cref{app:nqp} gives a partial answer. A proof of
+  non-membership without assumptions is out of reach. The gap problem at
+  \(T^*\) lies in the class \(\mathsf{C}_{3/2}\) of languages decided in
+  nondeterministic time \(2^{O(\log^{3/2}N)}\) and polynomial space at the
+  same time, on inputs of length \(N\). So it lies in PSPACE, and a proof
+  that it is outside NP would separate NP from PSPACE
+  (\cref{prop:nqp-barrier}; for the exact problem this assumes that \(T^*\)
+  is computable in polynomial time, while the gap version needs no such
+  assumption). In particular, the route through the nondeterministic time
+  hierarchy theorem~\cite{Cook1972,SeiferasFischerMeyer1978,Zak1983} is blocked: hardness for
+  \(\mathrm{NTIME}(t)\) with a superpolynomial \(t\) would put
+  \(\mathrm{NTIME}(t)\) inside PSPACE. Without assumptions, however, a
+  reduction through a new gadget shows that if \(P(T^*)\in\mathrm{NP}\), then
+  unsatisfiable 3-CNF formulas of size \(L\) have nondeterministic
+  refutations that can be checked in time \(2^{O(L^{2/3})}\)
+  (\cref{cor:nqp}). This unconditional implication is the main result. So
+  under a nondeterministic form of the Satisfiability Hypothesis, which is
+  our own formulation and whose plausibility is untested
+  (\cref{sec:nqp:consequences}), \(P\) at \(T^*\) is not in NP.
+  Under the same hypothesis no nondeterministic algorithm decides the gap
+  problem in time \(2^{(\log N)^{3/2-\eta}}\) for any \(\eta>0\), on inputs of
+  length \(N\), so a run of length \(T^*\) is essentially an optimal
+  certificate (\cref{cor:nqp-nsh}). Hardness for coNP is not the way to go
+  either. Under Turing reductions it is immediate from \cref{prop:P-Tstar}
+  (one query and a negated answer). Under Karp reductions it would put coNP
+  inside \(\mathrm{NTIME}(2^{O(\log^{3/2}N)})\subseteq\mathrm{NQP}\)
+  (\cref{cor:nqp}(c)), which is false if
+  \(\mathrm{coNP}\not\subseteq\mathrm{NQP}\). Whether the gap problem at
+  \(T^*\) is \(\mathsf{C}_{3/2}\)-hard under polynomial-time reductions is open
+  (\cref{sec:nqp:missing}).
+\item \emph{PSPACE-hardness at the principle's threshold is implausible.}
+  At \(T^*\) one can guess the first \(T^*\) flips of a run and check them,
+  for any rational weights, so the gap problem is in nondeterministic
+  quasi-polynomial time; so is \(P\) at \(T^*\) exactly, if \(T^*\) is
+  computable in polynomial time (\cref{prop:nqp-upper}). PSPACE-hardness
+  under Karp reductions would therefore put PSPACE inside nondeterministic
+  quasi-polynomial time, and even make it equal to alternating polynomial
+  time with \(O(\log^{3/2}N)\) alternations on inputs of length \(N\)
+  (\cref{prop:nqp-barrier}(c)). It is ruled out if
+  \(\mathrm{coNP}\not\subseteq\mathrm{NQP}\) (\cref{cor:nqp-nsh}). In the
+  finite-bit version, moreover, every run has at most
+  \(n^{O(\sqrt{\log n})}\) flips (\cref{lem:fine-grid}).
+\end{itemize}
+
+How do these results bear on the need for a certificate? At exponential
+thresholds, deciding \(P\) is PSPACE-complete, assuming the one-start
+lemma (\cref{thm:P-pspace}), so there a direct check is genuinely hard. At
+the principle's threshold \(T^*\), deciding \(P\) is NP-hard, even with a
+gap of a factor~\(4\) (\cref{prop:P-Tstar}), and the gap problem lies in
+nondeterministic quasi-polynomial time. So, unless \(\mathrm{P}=\mathrm{NP}\),
+\(P\) cannot be checked in polynomial time in the worst case, also at the
+principle's own threshold; the PSPACE form of this claim we have only at
+exponential thresholds. At \(T^*\) we also have conditional evidence that \(P\)
+is not in NP, and that a run is then essentially the shortest certificate
+(\cref{app:nqp}). The hard instances are highly structured, with
+weights of \(\Theta(\log^{3/2}n)\) bits and mostly zero. None of these
+results says how hard \(P\) is when the weights are random, as in the
+principle.

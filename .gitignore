@@ -1,0 +1,37 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+paper/build/
+paper/main.pdf
+
+# Lean / Lake
+.lake/
+*.olean
+
+# Python
+__pycache__/
+*.pyc
+
+# Compiled C solvers
+scripts/hardness/lp
+scripts/hardness/lpf
+scripts/forced-counter/bfs
+
+# Instance files written by scripts/forced-counter/fc.py and big.py
+scripts/forced-counter/inst.txt
+scripts/forced-counter/inst2.txt
+
+# local tool state
+.claude/
+# generated counter instances
+scripts/hardness/D_*_*.txt

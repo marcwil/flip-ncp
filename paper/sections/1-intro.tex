@@ -1,0 +1,264 @@
+\section{Introduction}\label{sec:intro}
+
+FLIP is the simplest local search for weighted Max-Cut: move one vertex at
+a time to the other side of the cut, as long as the cut gets heavier.
+Chen et al.~\cite{Chen2020} showed that FLIP has smoothed complexity
+\(\varphi\,n^{O(\sqrt{\log n})}\): with random weights whose densities are
+bounded by \(\varphi\), on every graph with \(n\) vertices, every run is
+that short with high probability. This text recasts their result as a
+no-coincidence principle and asks how hard the two properties in it are to
+decide.
+
+\paragraph{No-coincidence principles.}
+The name comes from the computational no-coincidence conjecture of the
+Alignment Research Center (ARC; see the write-up by Eric
+Neyman~\cite{Neyman2025}). It formalizes a principle attributed to Gowers:
+if an apparently outrageous coincidence happens in mathematics, then there
+is a reason for it. ARC states its conjecture for reversible circuits
+\(C\) on \(3n\) bits, and the rare-looking property is that no input ending
+in \(n\) zeros is mapped to an output ending in \(n\) zeros. The conjecture
+says that a polynomial-time verifier exists that, for every circuit with
+this property, accepts some certificate of polynomial length, and that for
+\(99\%\) of random reversible circuits no certificate is accepted; the
+certificate plays the role of the ``reason''. ARC describes the conjecture
+as a much weaker version of \(\mathrm{NP}=\mathrm{coNP}\).
+
+In general, a no-coincidence principle involves a property \(P\) that we
+cannot check cheaply, a property \(Q\) with short certificates, and a
+verifier \(\mathsf V\) that checks these certificates cheaply. Two conditions
+connect them.
+\begin{itemize}
+\item \emph{Completeness:} on every input, \(P\) implies \(Q\). This is a
+  deterministic statement.
+\item \emph{Soundness:} if the input is random, then \(\Pr[Q]=o(1)\). In
+  words: the probability, over the random input, that \(\mathsf V\) accepts
+  at least one certificate tends to \(0\).
+\end{itemize}
+So soundness is statistical. A proof system must reject false claims on
+every input; here we only bound how often, over random inputs, some
+certificate is accepted. The principle also works in one direction only.
+The verifier checks certificates for \(Q\), not for \(P\): an accepted
+certificate does not show that \(P\) holds.
+
+\paragraph{Why FLIP.}
+For FLIP, the coincidence is an exceptionally long run. Such runs exist:
+for some weights, FLIP takes exponentially many steps under every rule for
+choosing the next flip~\cite{SchafferYannakakis1991}. With random weights
+they are rare, by the result of Chen et al. Their proof also points to a
+reason. A very long run must contain a short stretch of flips that gains
+almost nothing, and on random weights such stretches almost never exist.
+So \(P\) says that some run is exceptionally long, and \(Q\) says that some
+stretch of only \(5n\) improving flips gains almost nothing in total.
+Unlike ARC's conjecture, this principle is a theorem. FLIP is therefore a
+setting in which a no-coincidence principle is known to hold, and in which
+we can study the questions that such a principle raises.
+
+\paragraph{The question.}
+A principle of this kind is interesting only if the certificate does work
+that a direct check cannot do. So we ask how hard it is to decide \(P\) and
+\(Q\). Is \(P\) actually hard to decide? If it were easy, nobody would need
+a certificate. And how hard is \(Q\), both in the worst case and on the
+random inputs that the principle is about? In particular, when \(Q\) is
+false, as it is with high probability, can an efficient algorithm certify
+that it is false? For \(P\) we get PSPACE-completeness only at exponential
+thresholds; at the principle's own threshold we get NP-hardness.
+
+\subsection{Results}\label{sec:intro-results}
+
+We state the results informally; \cref{sec:prelim} gives the definitions.
+In the random model the graph is fixed and arbitrary, and the edge weights
+are independent, each with a density on \([-1,1]\) bounded by \(\varphi\).
+The principle uses a gain bound \(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\)
+and a threshold \(T^*\approx10nm\varphi\,n^{C\sqrt{\log n}}\), where \(m\) is
+the number of edges and \(C\) is a constant. For constant \(\varphi\), the
+threshold is quasi-polynomial, \(n^{O(\sqrt{\log n})}\). The property \(P\)
+says that some starting cut has a run of at least \(T^*\) flips. A
+\emph{slow block} is a starting cut together with \(5n\) improving flips
+from it whose gains add up to at most \(\varepsilon\), and \(Q\) says that a
+slow block exists. Results are proved in this text unless we say otherwise;
+the convention is explained in \cref{sec:prelim}.
+
+Both parameters come from the main lemma of Chen et al., the \emph{rank
+lemma} (\cref{lem:rank}). It is stated for sequences of exactly \(5n\)
+flips, which is why a slow block has \(b=5n\) flips. It gives only about
+\(\ell/\sqrt{\log n}\) independent linear forms for a block summarized by
+\(\ell\) flips, so each form must be as unlikely as \(n^{-\sqrt{\log n}}\),
+which forces \(\varepsilon=n^{-\Theta(\sqrt{\log n})}\)
+(\cref{sec:why-eps}). The constant \(C\) must exceed \(1/c\) for the
+constant \(c\) of the rank lemma, whose value is not known. So no explicit
+\(C\) is available, and the principle is a family of statements, one for
+each admissible \(C\) (\cref{sec:principle-statement}).
+
+Note what \(P\) is about: runs from an adversarially chosen starting cut,
+with adversarially chosen flips. It does not say that FLIP is slow from a
+random start; simulated runs from random starts are far shorter than
+\(T^*\) (\cref{sec:runs-typical}).
+
+\paragraph{The principle (\cref{thm:ncp}).}
+Completeness holds: on every weighted graph, a run of \(T^*\) flips contains
+a slow block. This is a pigeonhole argument, because a run cannot gain more
+than the range of the cut weight. Soundness holds: on random weights, with
+high probability no slow block exists from any starting cut, uniformly over
+all graphs. A slow block has \(5n\) flips, so a verifier checks it with
+\(O(m+n^2)\) arithmetic operations (\cref{prop:verification}). The
+soundness proof is the argument of Chen et al.\ for their smoothed bound,
+applied to the event \(Q\), with their rank lemma used as a black box. What
+we add is the observation that a slow block is a short certificate. At
+\(T^*\) the probability of a long run is at most \(8n^{1-cC}\), where \(c\) is
+the constant of the rank lemma (\cref{prop:quant}); this bound is formalized
+in Lean, with the rank lemma as a hypothesis.
+
+\paragraph{Deciding \(P\) is PSPACE-complete (\cref{thm:P-pspace}).}
+For signed integer weights and a threshold \(T\) written in binary,
+deciding whether some starting cut has a run of at least \(T\) flips is
+PSPACE-complete. It stays PSPACE-hard when we only have to tell instances
+whose longest run has at least \(T\) flips apart from instances on which
+every run has fewer than \(T/4\). The difficulty is the no-instances: there,
+every run from every starting cut must be short, including \emph{garbage
+starts}, starting cuts that encode nothing about the source problem. The
+known hardness results for FLIP use \emph{tight} reductions, which also
+map improving runs between designated solutions of the image back to runs
+of the source that are no longer. Tightness alone cannot control garbage
+starts (\cref{prop:tight}). Our reduction handles them with an amplifier
+gadget, which repeats the runs from one designated start \(2^N\) times but
+adds the runs from all other starts only once (\cref{lem:amplifier}).
+
+The hardness is conditional on a cited theorem, Tscheuschner's Enforcing
+Theorem~\cite{Tscheuschner2012}, together with our modification of it, which
+is checked on paper only (\cref{lem:enforcing}). The other steps are proved
+here, and the map they compose is formalized in Lean together with its
+size bounds; membership and the polynomial running time are not
+formalized. Without the cited theorem, a reduction from Independent Set
+shows that the same gap problem is NP-hard (\cref{prop:P-np}). Its gap map
+is formalized in Lean.
+
+These results use an exponential threshold \(T\). At the principle's own
+threshold \(T^*\), the gap problem, \(\Lambda\ge T^*\) versus
+\(\Lambda<T^*/4\), is still NP-hard under Karp reductions, by the same
+reduction from Independent Set with a counter of only
+\(O(\log^{3/2}n)\) levels (\cref{prop:P-Tstar}). This is a genuine gap,
+not a matter of the low-order digits of the run length. The new step is a
+polynomial bound on the runs of the Independent Set gadget from every
+start. Under the Satisfiability Hypothesis, a weakening of the
+Exponential Time Hypothesis, the gap problem has no
+\(2^{O(n^{1-\delta})}\)-time algorithm for any \(\delta>0\)
+(\cref{cor:P-Tstar-SH}). On the other hand, the gap problem is in
+nondeterministic quasi-polynomial time, so PSPACE-hardness at \(T^*\) is
+implausible
+(\cref{sec:P:status}).
+
+Is \(P\) at \(T^*\) in NP? Then \(P\) itself would have short certificates.
+We cannot rule this out without assumptions, and nobody can without a
+major separation: the gap problem at \(T^*\) needs only polynomial space,
+and so does \(P\) at \(T^*\) exactly if \(T^*\) is computable in polynomial
+time, so a proof that it is outside NP would show
+\(\mathrm{NP}\ne\mathrm{PSPACE}\) (\cref{prop:nqp-barrier}). But membership would have a surprising
+consequence. A new gadget, a binary counter over the assignments of a
+formula that cannot skip a value or pass a satisfying assignment, gives an
+unconditional reduction from unsatisfiable CNF formulas of length \(L\) to
+the gap problem on \(2^{O(L^{2/3})}\) vertices (\cref{thm:nqp}). So if
+\(P(T^*)\in\mathrm{NP}\), then unsatisfiable 3-CNF formulas have
+nondeterministic refutations that can be checked in time
+\(2^{O(L^{2/3})}\) (\cref{cor:nqp}). This implication is our main result on
+the question. Under a nondeterministic form of the Satisfiability
+Hypothesis, which we formulate ourselves and whose plausibility is
+untested, it follows that \(P\) at \(T^*\) is not in NP, and that a run of
+length \(T^*\) is essentially an optimal certificate (\cref{cor:nqp-nsh}). These results are proved on paper, with the new gadget
+checked by computer on small instances, and are not formalized.
+
+\paragraph{Deciding \(Q\) is NP-complete (\cref{thm:Q-hard}).}
+When the gain bound \(\varepsilon\) is part of the input, deciding \(Q\) is
+NP-complete, by a reduction from Partition in which the bound
+\(\varepsilon\) decides the answer. It is even strongly NP-complete, by a
+reduction from Max-Cut through long runs (\cref{prop:LONG}, formalized in
+Lean); on these instances, though, \(\varepsilon\) is so large that it never
+matters, so this result says little about the principle. In a finite-bit
+version of the model, \(Q\) is NP-complete at the principle's own
+parameters. All three parts pad the instance with copies of a path on
+\(13\) vertices with increasing weights, whose longest run has exactly
+\(78\) flips (\cref{lem:gadget,prop:ordered-path}).
+
+For the principle, the random inputs matter more than the worst case. On
+graphs of maximum degree \(O(\log n)\), an efficient algorithm certifies
+with high probability that \(Q\) is false, because no single flip from any
+cut gains between \(0\) and \(\varepsilon\) (\cref{prop:low-degree}). On dense
+graphs this argument fails, and the question is open.
+
+\paragraph{Further results.}
+In order of importance, the text also contains the following.
+\begin{itemize}
+\item \emph{A finite-bit version} (\cref{app:finite-bit}). Real weights
+  cannot be written down, so ``\(Q\in\mathrm{NP}\)'' is informal in the
+  continuous model. With weights drawn from a dyadic grid of
+  \(O(\log^{3/2}n)\) bits, \(Q\) is literally an NP language
+  (\cref{prop:finite-bit-np}), and slow blocks remain rare
+  (\cref{prop:finite-bit-soundness}). The grid is fine enough that a
+  counting bound does not rule out runs of length \(T^*\)
+  (\cref{lem:fine-grid}), but whether instances with \(P\) exist in this
+  model is open, so its completeness part may be vacuous. The model also
+  draws the weights uniformly from the grid, whereas the continuous
+  principle allows any density bounded by \(\varphi\).
+\item \emph{Lower bounds on the longest run} (\cref{sec:runs-lower}). For
+  constant \(\varphi\), long runs are known to occur with probability \(1\)
+  only up to about \(n/(\Delta+1)\) flips on graphs without isolated
+  vertices, where \(\Delta\) is the maximum degree
+  (\cref{prop:indep-runs,cor:general-lower}). When \(\varphi\) is
+  exponential in \(n\), weights concentrated near a binary counter give
+  exponentially long runs with probability \(1\) (\cref{prop:exp-runs}). So
+  no threshold of the form \(\varphi^{o(1)}n^{O(\sqrt{\log n})}\) works for
+  all \(\varphi\).
+\item \emph{A tail bound} (\cref{prop:tail}). The soundness argument gives
+  an explicit bound on the probability of a run of \(T\) flips, for every
+  \(T\) above a quasi-polynomial value. It decays too slowly to bound the
+  expected length of the longest run usefully.
+\item \emph{Beyond FLIP} (\cref{sec:beyond}). Completeness holds for every
+  local search whose potential has bounded range
+  (\cref{prop:generic-completeness}). Soundness needs a problem-specific
+  ``window lemma''. We survey where such lemmas are known, and show that
+  for 3-FLIP, where a move flips up to three vertices, none with a
+  quasi-polynomial threshold exists (\cref{prop:3flip}). The survey is
+  partly based on sources whose proofs we did not read in full; its table
+  records which (\cref{tab:window-lemmas}).
+\end{itemize}
+
+\paragraph{Status of the main results.}
+\Cref{tab:status} collects the main results with their status, taken from
+the statements in the body. ``Lean'' means formalized in Lean in the sense
+of \cref{sec:prelim}, for the version named in the table.
+
+\begin{table}[ht]
+\centering\small
+\caption{Main results and their status.}\label{tab:status}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.4\linewidth}@{}}
+\toprule
+Result & Where & Status \\
+\midrule
+Completeness: \(P\) implies \(Q\) & \cref{thm:ncp}\,(i) & proved \\
+Soundness: \(\Pr[Q]=o(1)\); bound \(8n^{1-cC}\) at \(T^*\) & \cref{thm:ncp}\,(ii), \cref{prop:quant} & proved, using the cited rank lemma; the bound is in Lean with the rank lemma as a hypothesis \\
+\(P(T)\) is PSPACE-complete, with gap \(T\) versus \(T/4\) & \cref{thm:P-pspace} & membership proved; hardness conditional on the cited Enforcing Theorem with our modification (paper only); the composed map and its size bounds in Lean, not its running time \\
+Gap problem NP-hard without the citation & \cref{prop:P-np} & proved; the gap map in Lean \\
+\(P(T^*)\) Karp NP-hard, gap \(T^*\) versus \(T^*/4\) & \cref{prop:P-Tstar} & proved; not formalized \\
+\(P(T^*)\in\mathrm{NP}\) implies 3-UNSAT \(\in\mathrm{NTIME}(2^{O(L^{2/3})})\) & \cref{thm:nqp}, \cref{cor:nqp} & proved on paper; gadget computer-checked on small instances; not formalized; non-membership in NP conditional on a nondeterministic Satisfiability Hypothesis (ours, untested) \\
+\(Q\) NP-complete, strongly NP-complete, and NP-complete in the finite-bit model & \cref{thm:Q-hard} & proved; only \cref{prop:LONG} in Lean \\
+Refuting \(Q\) at degree \(O(\log n)\) & \cref{prop:low-degree} & proved \\
+Finite-bit version & \cref{app:finite-bit} & proved \\
+Lower bounds on the longest run & \cref{prop:indep-runs}, \cref{cor:general-lower}, \cref{prop:exp-runs} & proved; Lean for \cref{prop:indep-runs}, for \cref{cor:general-lower} except its greedy step, and for \cref{prop:exp-runs} with a weaker constant \\
+No window lemma for 3-FLIP at quasi-polynomial thresholds & \cref{prop:3flip} & proved from a cited theorem of Michel and Scott \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Roadmap}\label{sec:intro-roadmap}
+
+\Cref{sec:prelim} fixes notation: FLIP, runs, the random model, and the
+properties \(P\) and \(Q\) with their parameters. \Cref{sec:principle}
+states and proves the no-coincidence principle. \Cref{sec:runs} asks how
+long FLIP runs get on random weights, and how the threshold \(T^*\) compares
+with the known upper and lower bounds. \Cref{sec:P,sec:Q} ask how hard it is
+to decide \(P\) and \(Q\). \Cref{sec:beyond} asks which other local-search
+problems admit such a principle. \Cref{sec:conclusion} collects the open
+questions. \Cref{app:pls} recalls PLS and the worst-case complexity of FLIP,
+\cref{app:finite-bit} gives the finite-bit version,
+\cref{app:amplifier} proves the amplifier lemma and derives the one-start lemma from the cited thesis,
+\cref{app:Tstar} proves NP-hardness at the principle's threshold, and
+\cref{app:nqp} asks whether \(P\) at that threshold is in NP.

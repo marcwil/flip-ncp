@@ -1,0 +1,466 @@
+\section{The no-coincidence principle for FLIP}\label{sec:principle}
+
+This section states the no-coincidence principle for FLIP and proves it.
+Completeness says that a run of \(T^\ast\) flips always contains a slow
+block; this follows from a pigeonhole argument. Soundness says that on
+random weights, with high probability, no slow block exists from any
+starting cut; its proof is the smoothed analysis of FLIP by Chen et
+al.~\cite{Chen2020}, applied to slow blocks. At the end we evaluate the
+soundness bound at \(T^\ast\) and explain why this proof needs
+\(\varepsilon\) as small as \(n^{-\Theta(\sqrt{\log n})}\).
+
+\subsection{The statement}\label{sec:principle-statement}
+
+Recall from \cref{sec:prelim} that \(P\) says that some starting cut has
+a run of at least \(T^\ast\) flips, and that \(Q\) says that some
+starting cut has a slow block: \(b=5n\) improving flips whose gains add
+up to at most \(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\). The
+theorem has the two parts that a no-coincidence principle requires.
+Completeness is a deterministic statement about every input. Soundness
+is a statement about random weights. It needs the constant \(C\) in
+\(\varepsilon\) to be large compared with a constant \(c\) that comes
+from the main lemma of Chen et al.\ (the rank lemma, \cref{lem:rank}
+below); roughly, \(c\) measures how many linearly independent linear
+forms in the weights a block of flips produces.
+
+\begin{theorem}[No-coincidence principle for FLIP]\label{thm:ncp}
+Let \(G\) be a graph with \(n\) vertices and \(m\) edges, and let
+\(\varepsilon\) and \(T^\ast\) be as in \cref{sec:prelim}, with
+\(C>1/c\).
+\begin{enumerate}
+\item[(i)] \emph{Completeness.} For every \(w\in[-1,1]^E\), if
+  \(P(G,w)\) holds, then \(Q(G,w)\) holds.
+\item[(ii)] \emph{Soundness.} Let the weights \(W_e\) be independent,
+  each with a density on \([-1,1]\) bounded by \(\varphi\). Then
+  \(\Pr[Q(G,W)]=o(1)\) as \(n\to\infty\). For fixed \(\varphi\), this
+  holds uniformly over all graphs \(G\) and all weight distributions
+  with density bound \(\varphi\).
+\end{enumerate}
+\end{theorem}
+
+Both parts are proved here. Part~(i) is elementary
+(\cref{prop:completeness}). For part~(ii), the argument is that of Chen
+et al.\ for their smoothed bound on FLIP \cite[proof of Theorem~1.1,
+pp.~11--12]{Chen2020}, applied to the event \(Q\); their rank lemma is
+used as a black box (\cref{sec:soundness}). Recall that \(\varepsilon\)
+depends on \(\varphi\), so the uniformity in~(ii) is for a fixed
+\(\varphi\).
+
+Strictly speaking, \cref{thm:ncp} is a family of statements, one for
+each admissible constant \(C\). Chen et al.\ do not give the value of
+\(c\), so no explicit \(C\) is known to satisfy \(C>1/c\). Hence
+\(\varepsilon\) and \(T^\ast\) are not definite numbers: they are fixed
+only once such a \(C\) is fixed.
+
+In plain words, the event in part~(ii) is ``there exist a starting cut
+and a slow block from it''. So with high probability the random weights
+admit no slow block at all, from any starting cut. Together with
+completeness, this rules out long runs.
+
+\begin{corollary}\label{cor:P-rare}
+In the random model of \cref{thm:ncp}\,(ii), \(\Pr[P(G,W)]=o(1)\),
+uniformly in the same sense. That is, with high probability no starting
+cut has a run of \(T^\ast\) flips.
+\end{corollary}
+
+\begin{proof}
+By completeness, the event \(P\) is contained in the event \(Q\), so
+\(\Pr[P]\le\Pr[Q]\), and soundness applies.
+\end{proof}
+
+Since \(P\) quantifies over every starting cut and every choice of
+flips, the corollary also covers more restricted events: a long run
+from a prescribed starting cut, or a long run under a fixed pivot rule.
+Each of these events is contained in \(P\), so it too has probability
+\(o(1)\). The principle says nothing about how hard it is to decide
+\(P\) or \(Q\) on a given input; \cref{sec:P,sec:Q} discuss this.
+
+\subsection{Completeness and the cost of verification}\label{sec:completeness}
+
+Completeness is a pigeonhole argument: a run cannot gain more than the
+range of the cut weight, so a long run must contain a block that gains
+very little. The argument uses only \(\varepsilon>0\), so we state it
+for every \(\varepsilon\); later sections reuse it with other values.
+
+\begin{proposition}[Completeness]\label{prop:completeness}
+Let \(G\) be a graph with \(n\) vertices and \(m\) edges, let
+\(w\in[-1,1]^E\), let \(\varepsilon>0\), and let
+\(T=5n(\lfloor 2m/\varepsilon\rfloor+1)\). If
+\(\Lambda(G,w)\ge T\), then some starting cut has \(5n\) improving
+flips whose gains add up to at most \(\varepsilon\). With \(\varepsilon\)
+as in \cref{sec:prelim}, this is \cref{thm:ncp}\,(i).
+\end{proposition}
+
+\begin{proof}
+Every cut weight lies in \([-m,m]\) (\cref{sec:prelim}), so a run gains
+at most \(2m\) in total.
+
+Take a run of at least \(T\) flips. Split its first \(T\) flips into
+\(N_b=\lfloor 2m/\varepsilon\rfloor+1\) consecutive blocks of \(5n\)
+flips; this works because \(T=5n\,N_b\). If every block gained more than
+\(\varepsilon\), the run would gain more than \(N_b\varepsilon>2m\),
+which is impossible. So some block gains at most \(\varepsilon\). Its
+flips are improving, because they belong to a run. Together with the cut
+at which it starts, this block is a slow block, and the verifier
+\(\mathsf V\) accepts it.
+\end{proof}
+
+The proof uses no randomness and no pivot rule.
+
+A slow block is a useful certificate only if it is short and cheap to
+check. It is: unlike a run of \(T^\ast\) flips, which is
+superpolynomially long, it has only \(5n\) flips.
+
+\begin{proposition}[Cost of verification]\label{prop:verification}
+A certificate has \(n+5n\lceil\log_2 n\rceil=O(n\log n)\) bits, and
+\(\mathsf V\) uses \(O(m+n^2)\) arithmetic operations.
+\end{proposition}
+
+\begin{proof}
+The starting cut takes \(n\) bits, and each of the \(5n\) vertex names
+takes \(\lceil\log_2 n\rceil\) bits. Reading the graph takes \(O(n+m)\)
+operations. For each of the \(5n\) flips, the verifier computes the gain
+\eqref{eq:gain} by scanning the at most \(n-1\) edges at the flipped
+vertex; this is \(O(n^2)\) in total.
+\end{proof}
+
+This count assumes exact real arithmetic. \Cref{app:finite-bit} gives a
+finite-bit version, in which \(Q\) is literally an NP language
+(\cref{prop:finite-bit-np}).
+
+\subsection{Soundness}\label{sec:soundness}
+
+This subsection proves \cref{thm:ncp}\,(ii): slow blocks almost never
+exist on random weights.
+
+\paragraph{The idea.}
+In a slow block every flip gains more than \(0\) and at most
+\(\varepsilon\), and each gain is a linear combination of the weights
+with integer coefficients. So many such combinations would all have to
+land in a tiny window at once. If \(r\) of them are linearly
+independent, this has probability at most \((\varphi\varepsilon)^r\)
+(\cref{lem:anticonc} below).
+
+A single starting cut is not the problem; the union bound over all
+\(2^n\) starting cuts is. To beat this factor we would need
+\((\varphi\varepsilon)^r<2^{-n}\), so the rank \(r\) would have to be
+nearly linear in \(n\). The gains of a slow block need not have that
+much rank. The rank lemma below only finds a flip sequence of some
+length \(\ell\), possibly much shorter than \(n\), whose linear forms
+have rank about \(\ell/\sqrt{\log n}\). For such a short sequence,
+paying \(2^n\) for the starting cut is far too expensive. So we need to
+pay only for the part of the starting cut that the short sequence
+actually touches.
+
+The proof has six steps:
+\begin{enumerate}
+\item the arc identity, which replaces single gains by sums of two gains
+  of the same vertex (\cref{lem:arc});
+\item in a slow block, these sums lie in \((0,\varepsilon]\) and depend
+  only on the vertices that flip (\cref{lem:arc,lem:slow-arcs});
+\item the rank lemma of Chen et al., which finds many linearly
+  independent such sums (\cref{lem:rank}, cited);
+\item anti-concentration, which bounds the probability that independent
+  sums all lie in \((0,\varepsilon]\) (\cref{lem:anticonc}, cited);
+\item a count of the objects the rank lemma produces
+  (\cref{lem:count});
+\item a union bound over these objects.
+\end{enumerate}
+
+\subsubsection{Arcs}
+
+The way out of the \(2^n\) problem is to look at pairs of flips of the
+same vertex rather than at single flips. Throughout, let \(\sigma\) be a
+starting cut and let \(u_1,\dots,u_k\) be a sequence of flips from
+\(\sigma\) that need not be improving. Write \(\sigma_t\) for the cut
+just before the \(t\)-th flip, so \(\sigma_1=\sigma\), and write \(g_t\)
+for the gain \eqref{eq:gain} of the \(t\)-th flip at \(\sigma_t\); it
+may be negative.
+
+Start with an example. Flip \(u\), then a neighbour \(v\) of \(u\), then
+\(u\) again. Between its two flips, \(u\) has switched sides. Every
+neighbour of \(u\) other than \(v\) has stayed where it was, so its term
+in the second gain is the negative of its term in the first gain, and
+these terms cancel. The vertex \(v\) has also switched sides, so its two
+terms are equal. The two gains of \(u\) therefore add up to
+\(2\sigma(u)\sigma(v)\,w_{uv}\). This sum depends only on the initial
+sides of \(u\) and \(v\), and not on where the other \(n-2\) vertices
+started.
+
+In general, we call a pair \(i<j\) an \emph{arc} of the vertex \(u\) if
+\(u_i=u_j=u\) and \(u\) does not occur strictly between positions \(i\)
+and \(j\). We call a vertex \emph{active} if it occurs in the sequence.
+The following lemma, which restates the notion of Chen et
+al.~\cite{Chen2020}, says that the two gains of an arc add up to a
+linear form in the weights that depends only on the active vertices.
+
+\begin{lemma}[Arc identity]\label{lem:arc}
+Let \(i<j\) be an arc of \(u\). Then \(g_i+g_j=\langle a,w\rangle\) for
+the \emph{arc vector} \(a\in\{-2,0,2\}^E\) defined as follows. For each
+neighbour \(x\) of \(u\) that occurs an odd number of times among
+\(u_{i+1},\dots,u_{j-1}\), the entry is
+\(a_{ux}=2\sigma_i(u)\sigma_i(x)\). All other entries are \(0\),
+including those of all edges not at \(u\). In particular, \(a\) is
+determined by the flip sequence and the initial sides \(\sigma(x)\) of
+the active vertices \(x\).
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:gain}, \(g_i=\sum_{x\sim u}w_{ux}\sigma_i(u)\sigma_i(x)\)
+and \(g_j=\sum_{x\sim u}w_{ux}\sigma_j(u)\sigma_j(x)\); edges not at
+\(u\) appear in neither gain. Between flips \(i\) and \(j\), the side of
+\(u\) reverses exactly once, so \(\sigma_j(u)=-\sigma_i(u)\). Take a
+neighbour \(x\) of \(u\). If \(x\) flipped an even number of times in
+between, then \(\sigma_j(x)=\sigma_i(x)\), so the term
+\(w_{ux}\sigma(u)\sigma(x)\) changes sign and the two terms cancel. If
+\(x\) flipped an odd number of times, both sides have reversed, so the
+two terms are equal and add up to \(2\sigma_i(u)\sigma_i(x)w_{ux}\).
+
+For the last claim, a nonzero entry \(a_{ux}\) involves only \(u\) and a
+vertex \(x\) that flips between \(i\) and \(j\), and both are active.
+The side of an active vertex at time \(i\) is its initial side, reversed
+once for each of its flips before time \(i\), so it is determined by the
+sequence and the initial side.
+\end{proof}
+
+There are at most as many active vertices as flips, and the rest of the
+starting cut does not matter. This is what will let the union bound pay
+\(2^\ell\) instead of \(2^n\) for the starting cut. The next lemma says
+what slowness gives us.
+
+\begin{lemma}\label{lem:slow-arcs}
+In a slow block, every arc vector \(a\) satisfies
+\(0<\langle a,w\rangle\le\varepsilon\). In particular, every arc vector
+is nonzero.
+\end{lemma}
+
+\begin{proof}
+Every flip in a slow block has positive gain, and all gains add up to at
+most \(\varepsilon\). So for every arc \(i<j\), the sum
+\(\langle a,w\rangle=g_i+g_j\) of \cref{lem:arc} lies in
+\((0,\varepsilon]\).
+\end{proof}
+
+\subsubsection{Two cited lemmas}
+
+Arc vectors help only if many of them are linearly independent: each
+independent arc vector will contribute one factor \(\varphi\varepsilon\)
+to the probability. Chen et al.\ prove that this is the case after
+passing to a suitable shorter flip sequence. Their lemma assumes that
+the sequence is \emph{nontrivial}: in every arc of a vertex \(u\), some
+neighbour of \(u\) flips an odd number of times. By \cref{lem:arc}, this
+is equivalent to every arc vector being nonzero, and
+\cref{lem:slow-arcs} supplies it for slow blocks. We use the lemma as a
+black box, in the following form; the constants \(c\) and \(n_0\) make
+explicit the \(\Omega(\cdot)\) of the original statement.
+
+\begin{lemma}[{Rank lemma; cited, \cite[Lemma~3.1]{Chen2020}}]\label{lem:rank}
+There are absolute constants \(c>0\) and \(n_0\) such that the following
+holds for every graph \(G\) with \(n\ge n_0\) vertices. Let \(\sigma\)
+be a cut and let \(H\) be a sequence of \(5n\) flips from \(\sigma\) in
+which every arc vector is nonzero. Then there exist
+\begin{itemize}
+\item a flip sequence \(B\) of some length \(\ell\) with
+  \(1\le\ell\le 5n\),
+\item an initial side \(\tau(x)\in\{-1,1\}\) for each active vertex
+  \(x\) of \(B\), and
+\item a set \(A\) of arcs of \(B\),
+\end{itemize}
+such that each arc vector in \(A\), computed from \(B\) and \(\tau\),
+equals an arc vector of \(H\) computed from \(\sigma\), and the arc
+vectors in \(A\) have rank at least \(c\ell/\sqrt{\log n}\).
+\end{lemma}
+
+We call such a triple \((B,\tau,A)\) a \emph{description} of length
+\(\ell\). One can picture a description as an abstract summary of the
+block: a shorter flip sequence, the starting sides of the vertices it
+moves, and a set of its arcs. We do not need to know how Chen et al.\ obtain \(B\) from
+\(H\); in general \(B\) is not a contiguous part of \(H\), and it need
+not be improving. All we use is that the arc vectors in \(A\) are arc
+vectors of \(H\). If \(H\) is a slow block, \cref{lem:slow-arcs}
+therefore gives \(0<\langle a,w\rangle\le\varepsilon\) for every arc
+vector \(a\) in \(A\). The sides \(\tau\) record only the active
+vertices of \(B\), so descriptions can be counted without knowing the
+starting cut \(\sigma\); this is the point of the construction.
+
+The rank lemma is where the block length \(b=5n\) comes from: Chen et
+al.\ state and prove it for sequences of exactly \(5n\) flips, and we
+use it as stated.\footnote{Their proof uses the length to guarantee
+  many arcs. In a sequence of \(5n\) flips on \(n\) vertices, every
+  occurrence of a vertex other than its first closes an arc, so there
+  are at least \(4n\) arcs \cite[Lemma~4.1 and
+  Corollary~4.1]{Chen2020}.}
+
+The second cited lemma turns rank into probability: independent linear
+forms with integer coefficients rarely all land in short intervals.
+
+\begin{lemma}[{Anti-concentration; cited, \cite[Lemma~2.1 and Corollary~2.1]{Chen2020}}]\label{lem:anticonc}
+Let \(a_1,\dots,a_r\) be linearly independent integer vectors, and let
+the weights \(W_e\) be independent with densities bounded by
+\(\varphi\). Then for every \(h>0\), the probability that
+\(\langle a_k,W\rangle\in[0,h]\) for all \(k=1,\dots,r\) is at most
+\((\varphi h)^r\).
+\end{lemma}
+
+The soundness proof needs only the interval
+\((0,\varepsilon]\subseteq[0,\varepsilon]\). The finite-bit version in
+\cref{app:finite-bit} needs the same bound for shifted intervals, which
+the cited statement does not cover. The usual volume argument gives it.
+The main argument of this section does not use the next lemma.
+
+\begin{lemma}[Shifted intervals]\label{rem:shifted}
+The bound of \cref{lem:anticonc} holds for any prescribed intervals
+\(I_1,\dots,I_r\) of length \(h\): the probability that
+\(\langle a_k,W\rangle\in I_k\) for all \(k\) is at most
+\((\varphi h)^r\).
+\end{lemma}
+
+\begin{proof}
+Let \(M\) be the matrix with rows \(a_1,\dots,a_r\). It has rank \(r\),
+so some \(r\) columns, indexed by a set \(S\) of edges, form a
+nonsingular \(r\times r\) minor \(M_S\). Its entries are integers, so
+\(|\det M_S|\ge1\). Condition on the weights \(W_e\) with \(e\notin S\).
+The forms then become \(M_S y+z\) for the vector \(y=(W_e)_{e\in S}\) and
+a fixed vector \(z\). The set of \(y\) with \(M_S y+z\in I_1\times\dots
+\times I_r\) is the preimage of a box of volume \(h^r\) under an affine
+bijection, so its volume is \(h^r/|\det M_S|\le h^r\). The joint density
+of \(y\) is at most \(\varphi^r\) (and is zero outside \([-1,1]^S\)), so
+the conditional probability is at most \((\varphi h)^r\). Averaging over
+the other weights gives the claim.
+\end{proof}
+
+\subsubsection{Counting descriptions and the union bound}
+
+Now we apply a union bound over descriptions instead of over starting
+cuts. A fixed description determines its arc vectors by
+\cref{lem:arc}; they do not depend on the weights. So it remains to
+count descriptions.
+
+\begin{lemma}[Counting descriptions]\label{lem:count}
+For each \(\ell\ge1\), there are at most \((4n)^\ell\) descriptions of
+length \(\ell\).
+\end{lemma}
+
+\begin{proof}
+There are at most \(n^\ell\) flip sequences \(B\) of length \(\ell\).
+Since \(B\) has at most \(\ell\) active vertices, there are at most
+\(2^\ell\) choices of the initial sides \(\tau\). A sequence of length
+\(\ell\) has fewer than \(\ell\) arcs, so there are at most \(2^\ell\)
+sets \(A\) of arcs.
+\end{proof}
+
+The important point is that the sides cost a factor \(2^\ell\) and not
+\(2^n\). We can now prove soundness. We first prove an explicit series
+bound for a general gain bound, written \(Q(\varepsilon)\) as in
+\cref{sec:prelim}, because \cref{sec:runs} reuses it with other values
+of \(\varepsilon\). For the principle's \(\varepsilon\), each term of
+the series is \(n^{-cC\ell}\) times the count \((4n)^\ell\).
+
+\begin{proof}[Proof of \cref{thm:ncp}\,(ii)]
+Let \(n\ge\max(n_0,2)\), and let \(\varepsilon>0\) be any gain bound
+with \(\varphi\varepsilon<1\). We first show
+\begin{equation}\label{eq:series}
+\Pr[Q(\varepsilon)]\;\le\;\sum_{\ell=1}^{5n}(4n)^\ell\,(\varphi\varepsilon)^{c\ell/\sqrt{\log n}} .
+\end{equation}
+
+\emph{Step 1: reduction to descriptions.} Call a description of length
+\(\ell\) \emph{bad} if its arc vectors in \(A\) have rank at least
+\(c\ell/\sqrt{\log n}\) and all satisfy
+\(0<\langle a,W\rangle\le\varepsilon\). Whether a fixed description is
+bad depends on \(W\), so this is an event. Suppose \(Q(\varepsilon)\)
+holds, and take a slow block. Its arc vectors are nonzero by
+\cref{lem:slow-arcs}, and \(n\ge n_0\), so the rank lemma applies. The
+description it gives has the required rank by the rank lemma, and its
+arc vectors lie in the window by \cref{lem:slow-arcs}; so it is bad.
+Hence \(Q(\varepsilon)\) is contained in the union, over all
+descriptions, of the events that the description is bad.
+
+\emph{Step 2: one description.} Fix a description of length \(\ell\).
+If its arc vectors have rank less than \(c\ell/\sqrt{\log n}\), it is
+never bad. Otherwise, let \(r\ge c\ell/\sqrt{\log n}\) be the rank, and
+choose \(r\) linearly independent arc vectors among them; they have
+entries in \(\{-2,0,2\}\), so they are integer vectors. By
+\cref{lem:anticonc} with \(h=\varepsilon\), the probability that the
+description is bad is at most \((\varphi\varepsilon)^r\). Since
+\(\varphi\varepsilon<1\), more independent forms only make this
+smaller, so it is at most
+\((\varphi\varepsilon)^{c\ell/\sqrt{\log n}}\).
+
+\emph{Step 3: the union bound.} By \cref{lem:count}, there are at most
+\((4n)^\ell\) descriptions of each length \(\ell\le5n\). Summing the
+bound of Step~2 over them proves \eqref{eq:series}.
+
+It remains to evaluate \eqref{eq:series} for
+\(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\). Then
+\(\varphi\varepsilon=n^{-C\sqrt{\log n}}<1\) and
+\((\varphi\varepsilon)^{c\ell/\sqrt{\log n}}=n^{-cC\ell}\). With
+\(\xi=4n^{1-cC}\), the \(\ell\)-th term is \((4n\cdot n^{-cC})^\ell=\xi^\ell\), so
+\begin{equation}\label{eq:series-xi}
+\Pr[Q]\;\le\;\sum_{\ell=1}^{5n}\xi^\ell .
+\end{equation}
+This is a geometric series with ratio \(\xi\), and \(\xi\to0\) because
+\(cC>1\). So for large \(n\) it is at most \(\xi/(1-\xi)\to0\), and
+\(\Pr[Q]=o(1)\). The bound \eqref{eq:series-xi} depends only on \(n\),
+\(c\) and \(C\), and not on \(G\) or on the weight distributions, which
+gives the uniformity.
+\end{proof}
+
+Chen et al.\ use the same union bound. They bound the probability of the
+complement of their good event (called \(F\) in \cite[p.~11]{Chen2020}),
+which says that no description of length at most \(5n\) and high rank
+has all its arc forms in \((0,\varepsilon]\). By the rank lemma, the
+event \(Q\) is contained in that complement. What the principle adds is
+the observation that the slow block is a short certificate, which a
+verifier can check.
+
+\subsection{The bound at the threshold \texorpdfstring{\(T^\ast\)}{T*}}\label{sec:quant}
+
+How small is the probability of a long run? Summing the geometric series
+\eqref{eq:series-xi}, whose ratio is \(\xi=4n^{1-cC}\), gives a
+polynomially small bound. It needs two hypotheses: the rank lemma must
+apply (\(n\ge n_0\)), and the ratio \(\xi\) must be at most \(1/2\).
+
+\begin{proposition}[Bound at \(T^\ast\)]\label{prop:quant}
+In the random model of \cref{thm:ncp}\,(ii), let \(c\) and \(n_0\) be
+the constants of \cref{lem:rank}, let \(C>1/c\), and let
+\(\xi=4n^{1-cC}\). If \(n\ge\max(n_0,2)\) and \(\xi\le1/2\), then for
+every \(T\ge T^\ast\),
+\[\Pr[P(T)]\;\le\;\Pr[Q]\;\le\;\sum_{\ell\ge1}\xi^\ell\;=\;\frac{\xi}{1-\xi}\;\le\;8n^{1-cC}.\]
+\end{proposition}
+
+\begin{proof}
+If \(\Lambda(G,w)\ge T\), then \(\Lambda(G,w)\ge T^\ast\), so
+\(P(T)\) implies \(P(T^\ast)=P\), which implies \(Q\) by completeness.
+The second inequality is \eqref{eq:series-xi}. Finally,
+\(\xi/(1-\xi)\le2\xi=8n^{1-cC}\) because \(\xi\le1/2\).
+\end{proof}
+
+So the probability of a long run is \(O(n^{-(cC-1)})\). The bound holds
+uniformly: the same constant works for every graph \(G\), every weight
+law with density at most \(\varphi\), and every threshold
+\(T\ge T^\ast\).\footnote{This uniform statement is formalized in
+  Lean~4 as \texttt{prob\_P\_tendsto\_zero}. The formalization takes the
+  rank lemma as a hypothesis and leaves the constants \(c\) and \(C\)
+  unspecified.} Since \(c\) is not specified, neither is the range of
+\(n\) where the hypothesis \(\xi\le1/2\) holds.
+
+A larger admissible \(C\) makes the bound decay faster in \(n\). The
+price is a smaller \(\varepsilon\) and a larger \(T^\ast\), which
+however stays of the form \(n^{O(\sqrt{\log n})}\). What this argument
+cannot give is exponential decay in \(n\): for each fixed \(C\) the
+decay is polynomial.
+
+\subsection{Why this proof needs \texorpdfstring{\(\varepsilon\)}{epsilon} this small}\label{sec:why-eps}
+
+One might hope for a principle with \(\varepsilon=1/\mathrm{poly}(n)\),
+and hence a polynomial threshold \(T^\ast\). The proof above does not
+give this, for the following heuristic reason. The rank lemma gives rank
+only about \(\ell/\sqrt{\log n}\) for a description of length \(\ell\),
+and each independent form contributes one factor \(\varphi\varepsilon\).
+To beat the \(n^\ell\) choices of the flip sequence, each factor must
+therefore be about \(n^{-\sqrt{\log n}}\) rather than \(n^{-1}\). This
+is why we take \(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\). This shows
+only what this proof needs; it does not rule out a principle with a
+larger \(\varepsilon\).\footnote{Whether the loss of \(\sqrt{\log n}\) in the rank lemma
+  is necessary is open \cite[Section~6]{Chen2020}.} \Cref{sec:runs}
+discusses how far \(T^\ast\) is from the lengths of typical runs.

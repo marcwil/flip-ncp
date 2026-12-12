@@ -1,0 +1,224 @@
+\section{The finite-bit version}\label{app:finite-bit}
+
+The main text uses real weights. A real number cannot be written down, so
+\(Q\) is not literally a language, and the statement ``\(Q\in\) NP'' is
+informal. This appendix makes it literal. If each weight is drawn uniformly
+from a dyadic grid with \(p=O(\log^{3/2}n)\) bits, then \(Q\), with the same
+verifier and the same formula for the threshold, is an NP language
+(\cref{prop:finite-bit-np}), and slow blocks are still rare
+(\cref{prop:finite-bit-soundness}). The grid must also be fine, since on a
+coarse grid the principle holds for a trivial reason (\cref{lem:fine-grid});
+our grid is fine enough to avoid this.
+
+\subsection{The model}\label{app:finite-bit:model}
+
+We need two things from the parameters. The gain bound \(\varepsilon\)
+must be a power of two of the same size as in the continuous model,
+\(n^{-\Theta(\sqrt{\log n})}\), so that slow blocks stay rare. The grid
+step \(\delta\) must be much smaller than \(\varepsilon\), so that
+rounding the weights to the grid changes every gain by much less than
+\(\varepsilon\) (\cref{app:finite-bit:soundness}), and so that runs can
+still reach the threshold (\cref{app:finite-bit:grid}). Let
+\(L=\lceil\log_2 n\rceil\), fix a large integer \(K\), and set
+\[
+  k=KL\lceil\sqrt L\rceil,\qquad
+  \varepsilon=2^{-k},\qquad
+  p=2k+\lceil\log_2(100n)\rceil,\qquad
+  \delta=2^{-p}.
+\]
+This \(\varepsilon\) replaces the value \(1/(\varphi n^{C\sqrt{\log n}})\) of
+the continuous model. Since \(k\ge K(\log_2n)^{3/2}\) and
+\(2^{-(\log_2 n)^{3/2}}=n^{-\sqrt{\log n}/\sqrt{\log 2}}\), we have
+\(\varepsilon\le n^{-(K/\sqrt{\log 2})\sqrt{\log n}}\), and
+\(\varepsilon=n^{-\Theta(K\sqrt{\log n})}\). So \(K/\sqrt{\log 2}\) plays
+the role of \(C\). The choice of \(p\) makes the grid step tiny compared
+with \(\varepsilon\):
+\begin{equation}\label{eq:grid-step}
+  \delta\le\frac{\varepsilon^2}{100n}.
+\end{equation}
+
+In the \emph{finite-bit model}, the graph \(G\) is fixed and arbitrary. We
+encode it explicitly, so that every input has length at least \(n\), and
+the verifier rejects malformed encodings. Each weight \(Y_e\) is drawn independently and uniformly from the grid
+\[
+  \{-1,\,-1+\delta,\,-1+2\delta,\,\dots,\,1-\delta\}.
+\]
+The grid has \(2/\delta=2^{p+1}\) points, so each weight takes \(p+1\) bits,
+and \(p=O(\log^{3/2}n)\).
+
+Everything else is as in \cref{sec:prelim}, with the new \(\varepsilon\): the
+block length is \(b=5n\), the threshold is
+\(T^*=b(\lfloor 2m/\varepsilon\rfloor+1)\), and \(P\), \(Q\) and the verifier
+\(\mathsf V\) are unchanged. Recall that \(\mathsf V\) receives a starting cut
+and \(5n\) vertex names, replays the flips, and accepts if every gain is
+positive and the gains sum to at most \(\varepsilon\). Completeness is also
+unchanged, because the proof of \cref{prop:completeness} works for any
+weights in \([-1,1]^E\) and any \(\varepsilon>0\): if \(P\) holds, then
+\(\mathsf V\) accepts some block.
+
+What the model gains is that every comparison \(\mathsf V\) makes is now exact,
+on numbers of few bits.
+
+\begin{proposition}\label{prop:finite-bit-np}
+  For every fixed \(K\), in the finite-bit model, \(Q\) is in NP.
+\end{proposition}
+
+\begin{proof}
+  A certificate is a slow block: a starting cut and \(5n\) vertex names, of
+  \(O(n\log n)\) bits by \cref{prop:verification}. Every weight is an integer
+  multiple of \(\delta=2^{-p}\) in \([-1,1]\). By \eqref{eq:gain}, the gain of
+  a flip is a signed sum of at most \(n-1\) weights, and the sum of \(5n\)
+  gains is a signed sum of at most \(5n(n-1)\le 5n^2\) weights. So every number that
+  \(\mathsf V\) handles, including \(\varepsilon=2^{-k}\) with \(k<p\), is an
+  integer multiple of \(2^{-p}\) of absolute value at most \(5n^2\), and has
+  \(O(p+\log n)\) bits. All comparisons are therefore exact, and the operation
+  count of \cref{prop:verification} becomes \(O((m+n^2)(p+\log n))\) bit
+  operations. The input has length at least \(n\), and
+  \(p=O(\log^{3/2}n)\), so this is polynomial in the input length.
+\end{proof}
+
+The constant \(c\) of the rank lemma is not known explicitly, and the
+soundness result below needs \(K>1/c\). So the principle in this model,
+like the continuous one, is a family of statements, one for each
+admissible \(K\), and we do not know an explicit admissible \(K\). The
+language \(Q\) of \cref{prop:finite-bit-np} is a definite NP language for
+each fixed \(K\).
+
+\subsection{Soundness}\label{app:finite-bit:soundness}
+
+The soundness proof of \cref{thm:ncp} does not apply directly to the grid
+weights. Its last step, anti-concentration (\cref{lem:anticonc}), needs
+weights with a bounded density, and \(Y_e\) has none: a linear form in the
+\(Y_e\) takes each of finitely many values with positive probability. We
+therefore compare \(Y\) with continuous weights that lie within \(\delta\) of
+it. A slow block at \(Y\) forces some linear forms to lie in a short
+interval at the continuous weights too. The interval is slightly shifted
+from \([0,\varepsilon]\), so we use the version of anti-concentration for
+shifted intervals (\cref{rem:shifted}).
+
+\begin{proposition}[Finite-bit soundness]\label{prop:finite-bit-soundness}
+  Let \(G\) be any graph on \(n\) vertices, and let the weights
+  \(Y=(Y_e)_{e\in E}\) be independent and uniform on the grid above. Let
+  \(c\) and \(n_0\) be the constants of \cref{lem:rank}. Then
+  for \(n\ge\max(n_0,2)\),
+  \begin{equation}\label{eq:finite-bit-series}
+    \Pr[Q(G,Y)]\ \le\ \sum_{\ell=1}^{5n}(4n)^{\ell}\,\varepsilon^{c\ell/\sqrt{\log n}}.
+  \end{equation}
+  If \(K>1/c\), this is \(o(1)\) as \(n\to\infty\), uniformly over \(G\).
+\end{proposition}
+
+The sharp condition for \(o(1)\) is \(cK>\sqrt{\log 2}\approx0.83\); it
+matches the condition \(cC>1\) of the continuous model, since
+\(K/\sqrt{\log 2}\) plays the role of \(C\). Like the proof of
+\cref{thm:ncp}, the proof uses the rank lemma (\cref{lem:rank}) as a black
+box.
+
+\begin{proof}
+  We couple \(Y\) to continuous weights. Let the \(X_e\) be independent and
+  uniform on \([-1,1)\), and let \(Y_e\) be \(X_e\) rounded down to the grid.
+  Then \(Y_e\) has exactly the grid distribution, and
+  \(0\le X_e-Y_e<\delta\) for every edge \(e\). The \(X_e\) are independent
+  with density \(1/2\). Since \(Y\) is a function of \(X\), it suffices to
+  bound the probability of an event about \(X\) that contains \(Q(G,Y)\).
+
+  Suppose that \(Q(G,Y)\) holds, and take a slow block at the weights
+  \(Y\). By \cref{lem:slow-arcs}, every arc vector \(a\) of the block
+  satisfies \(0<\langle a,Y\rangle\le\varepsilon\); in particular it is
+  nonzero. So \cref{lem:rank} applies to the block, as in the proof of
+  \cref{thm:ncp}. It gives a description \((B,\tau,A)\) of some length
+  \(\ell\le 5n\) whose arc vectors are arc vectors of the block and have rank
+  at least \(c\ell/\sqrt{\log n}\).
+
+  We now move from \(Y\) to \(X\). Each arc vector \(a\) is an integer vector
+  with entries in \(\{-2,0,2\}\), and it is nonzero only on edges at one
+  vertex, so \(\|a\|_1\le 2(n-1)\). Hence
+  \[
+    |\langle a,X\rangle-\langle a,Y\rangle|
+    =|\langle a,X-Y\rangle|\le\|a\|_1\,\delta\le 2n\delta .
+  \]
+  So at \(X\), every form of the description lies in the fixed interval
+  \(I=[-2n\delta,\ \varepsilon+2n\delta]\). By \eqref{eq:grid-step}, its
+  length is \(\varepsilon+4n\delta\le\varepsilon+\varepsilon^2/25\le
+  2\varepsilon\).
+
+  Note what this step does not claim. The flips of the block need not stay
+  improving at \(X\): a flip whose gain at \(Y\) is below \(2n\delta\) can
+  have gain zero or negative at \(X\). This does not matter, because the
+  rest of the proof looks only at the values of the forms in \(A\), not at
+  whether each flip is improving. This is the one point where the proof
+  differs from the continuous case.
+
+  Call a description of length \(\ell\) \emph{bad at \(X\)} if its arc
+  vectors in \(A\) have rank at least \(c\ell/\sqrt{\log n}\) and all their
+  forms \(\langle a,X\rangle\) lie in \(I\). We have shown that \(Q(G,Y)\)
+  implies that some description is bad at \(X\). The interval \(I\) does
+  not depend on the weights. So by the shifted-interval version of
+  anti-concentration (\cref{rem:shifted}), with density bound \(1/2\) and
+  interval length at most \(2\varepsilon\), a fixed description of length
+  \(\ell\) is bad at \(X\) with probability at most
+  \((\tfrac12\cdot2\varepsilon)^{c\ell/\sqrt{\log n}}
+  =\varepsilon^{c\ell/\sqrt{\log n}}\); as in the proof of \cref{thm:ncp},
+  this uses \(\varepsilon<1\). There are at most \((4n)^\ell\) descriptions
+  of length \(\ell\) (\cref{lem:count}), and the union bound gives
+  \eqref{eq:finite-bit-series}.
+
+  It remains to show that the sum is \(o(1)\). It is a geometric series in
+  \(\ell\) with ratio
+  \[
+    \rho=4n\,\varepsilon^{c/\sqrt{\log n}} .
+  \]
+  Since \(\varepsilon=2^{-k}\) and \(k\ge K(\log_2 n)^{3/2}\), we have
+  \(ck\log 2/\sqrt{\log n}\ge cK\log n/\sqrt{\log 2}\), and so
+  \[
+    \varepsilon^{c/\sqrt{\log n}}
+    =\exp\Bigl(-\frac{ck\log 2}{\sqrt{\log n}}\Bigr)
+    \le n^{-cK/\sqrt{\log 2}} .
+  \]
+  So \(\rho\le 4n^{1-cK/\sqrt{\log 2}}\), which tends to \(0\) when
+  \(cK>\sqrt{\log 2}\), in particular when \(K>1/c\). Once \(\rho\le 1/2\),
+  the sum is at most \(2\rho\), which is \(o(1)\). The bound does not depend
+  on \(G\).
+\end{proof}
+
+\subsection{Why the grid must be fine}\label{app:finite-bit:grid}
+
+A grid limits how long runs can be, because every positive gain is at
+least the grid step (\cref{prop:poly-weights}). If the grid is too
+coarse, no run reaches the threshold \(T^*\). Then \(P\) is false on every
+instance, ``\(P\) implies \(Q\)'' says nothing, and the principle holds with
+nothing to explain. The following lemma shows that our grid avoids this.
+It also gives an upper bound on runs in this model, which \cref{sec:P}
+uses.
+
+\begin{lemma}\label{lem:fine-grid}
+  In the finite-bit model, for every fixed \(K\), every run has at most
+  \(2m/\delta\) flips, and
+  \[
+    T^*\ \le\ \frac{2m}{\delta}\ =\ n^{O(\sqrt{\log n})}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  The weights \(Y_e\) are integer multiples of \(\delta\) with
+  \(|Y_e|\le1\), so \(\sum_e|Y_e|\le m\), and \cref{prop:poly-weights} with
+  \(u=\delta\) bounds every run by \(2m/\delta\) flips.
+
+  For the lower bound on \(2m/\delta\), use \(m\ge1\) and \(\varepsilon\le1\):
+  then \(T^*\le 5n(2m/\varepsilon+1)\le 15nm/\varepsilon\). By
+  \eqref{eq:grid-step},
+  \(2m/\delta\ge 200nm/\varepsilon^2\ge 15nm/\varepsilon\ge T^*\).
+
+  For the upper bound, \(2^p\le 200n\cdot4^k\) by the choice of \(p\), so
+  \(2m/\delta=2m\cdot2^p\le 400nm\cdot4^k\). Since
+  \(k=O(K\log^{3/2}n)\), we have \(4^k=n^{O(\sqrt{\log n})}\), and so
+  \(2m/\delta=n^{O(\sqrt{\log n})}\).
+\end{proof}
+
+So the grid does not rule out \(P\). We do not know whether instances with
+\(P\) actually exist in the finite-bit model. Since \(T^*\) is about
+\(10nm\cdot2^k\) and \(p\) is about \(2k\), such an instance would need a run
+of length about \(2^{p/2}\) with \(p\)-bit weights. The known exponential
+constructions do not obviously achieve this. For example, the counter
+\(D_N\) of \cref{lem:counter} has integer weights up to \(9^N\), so it needs
+about \(p\approx N\log_2 9\) bits per weight, and its runs have length about
+\(2^N\approx2^{0.32p}\).

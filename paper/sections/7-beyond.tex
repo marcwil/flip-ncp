@@ -1,0 +1,75 @@
+\section{Beyond FLIP}\label{sec:beyond}
+
+Does the no-coincidence principle hold for other local-search algorithms that improve a potential? Half of it holds for free. Completeness (a long run implies a short certificate) holds for any local search whose potential has bounded range, by the same pigeonhole argument as for FLIP. Soundness (short certificates are rare under random noise) needs a lemma specific to the problem. Such lemmas are known for several problems; the known analysis of the shadow-vertex simplex method is not of this kind; and for 3-FLIP no such lemma with a quasi-polynomial threshold can exist.
+
+\subsection{The template}
+
+Consider a local search that moves between states and whose moves strictly increase a potential. The principle for FLIP rests on three requirements and one problem-specific statement. The first two requirements give completeness, the third makes the certificate checkable, and the fourth item is soundness.
+\begin{enumerate}
+\item \emph{Bounded range.} The potential takes values in an interval of length $R$. For FLIP the potential is the cut weight $F_w$, which lies in $[-m,m]$ (\cref{sec:prelim}), so $R=2m$.
+\item \emph{Short certificates.} A certificate is a starting state together with $b$ improving moves from it whose total gain is at most $\varepsilon$. Let $T=b(\lfloor R/\varepsilon\rfloor+1)$, let $P$ say that some run has at least $T$ moves, and let $Q$ say that some certificate exists. For FLIP, with $R=2m$ and $b=5n$, this $T$ is exactly the threshold $T^*$.
+\item \emph{Fast replay.} A verifier checks a certificate in polynomial time by replaying the $b$ moves. For real-valued inputs, ``polynomial time'' is not literally defined, so the inputs must be discretized (\cref{app:finite-bit}).
+\item \emph{Soundness.} Under the random noise, $Q$ has probability $o(1)$, on every instance of the underlying structure (for FLIP: on every graph).
+\end{enumerate}
+Requirements~1 and~3 are mild, and many problems meet them. Given requirement~1, the pigeonhole argument shows that $P$ implies $Q$ for every local search of this kind.
+
+\begin{proposition}\label{prop:generic-completeness}
+For a local search whose potential lies in an interval of length $R$, every run of at least $T=b(\lfloor R/\varepsilon\rfloor+1)$ moves contains $b$ consecutive moves of total gain at most $\varepsilon$. In particular, $P$ implies $Q$.
+\end{proposition}
+
+\begin{proof}
+The proof of \cref{prop:completeness} applies verbatim with $R$ in place of $2m$.
+\end{proof}
+
+The proof never looks at what the states or the moves are. This is why requirements 1--3 carry over unchanged, and soundness has to be proved separately for each problem.
+
+\subsection{What soundness needs: window lemmas}
+
+For FLIP, soundness comes from the arc forms and the rank lemma (\cref{lem:arc,lem:rank}). There, a block of $5n$ consecutive improving flips yields many linearly independent arc forms $\langle a,W\rangle$, and if the block is slow, each of them lies in $(0,\varepsilon]$. The arc vectors $a$ depend only on which vertices flip and on their initial sides, not on the sides of the vertices that the block never flips. This is what lets the union bound run over short descriptions instead of over all $2^n$ starting cuts.
+
+In general, we call a statement of the following form a \emph{window lemma}. A short window of consecutive improving moves yields $r$ linearly independent linear forms in the noise. These forms depend only on the part of the state that the window changes. Finally, $r$ is large enough that a union bound over all windows still gives a small probability. Boodaghians, Kulkarni and Mehta state their method in this form \cite[Section~3]{BoodaghiansKulkarniMehta2018}.
+
+\Cref{tab:window-lemmas} lists problems with a known smoothed analysis, and whether that analysis has the form of a window lemma. Each problem has its own model of perturbation. Where the source fixes it, the third column also gives the length of the windows. The classification is ours, and it is only as reliable as our reading of each source, which the last column records.\footnote{``Proof not read'', ``not read'' and ``abstract only'' mean that the entry has not been checked against the proof. An empty cell means that we know of no caveat, not that the proof was checked line by line.} Where we have not read the proof, the third column says ``presumably'' or ``unknown''.
+
+\begin{table}[ht]
+\centering\small
+\caption{Smoothed analyses of local search, and whether they have the form of a window lemma.}\label{tab:window-lemmas}
+\begin{tabular}{@{}p{0.22\linewidth}p{0.27\linewidth}p{0.27\linewidth}p{0.14\linewidth}@{}}
+\toprule
+Problem & Smoothed running time & Window lemma? & Source read \\
+\midrule
+FLIP, general graphs & $n^{O(\log n)}$ \cite{EtscheidRoglin2017}, improved to $n^{O(\sqrt{\log n})}$ \cite{Chen2020} & yes & \\
+FLIP, complete graphs & polynomial \cite{AngelBubeckPeresWei2016,BibakCarlsonChandrasekaran2018} & presumably & proof not read \\
+Max-$k$-Cut, general graphs & quasi-polynomial \cite{BibakCarlsonChandrasekaran2018} & presumably & not read \\
+Network coordination games & quasi-polynomial; polynomial on complete graphs \cite{BoodaghiansKulkarniMehta2018} & yes, stated explicitly; windows of $2nk$ moves & \\
+2-Opt for TSP & polynomial \cite{EnglertRoglinVocking2013} & yes; windows of 1--2 linked moves & \\
+$k$-means & polynomial in $n$ and $1/\sigma$, for Gaussian noise of standard deviation $\sigma$ \cite{ArthurMantheyRoglin2009} & yes; windows of 3 iterations & \\
+Shadow-vertex simplex & polynomial \cite{DadushHuiberts2017} & no & \\
+Generic combinatorial local search & candidate framework \cite{GiannakopoulosGroszMelissourgos2022} & unknown & abstract only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two rows need a comment. For $k$-means, Arthur, Manthey and Röglin use what they call ``transition blueprints''. These play the role that the flipping vertices and their initial sides play for FLIP: they are the part of the state that the window changes. For the shadow-vertex simplex method, the analysis of Dadush and Huiberts bounds the size of the shadow, which is the length of the run under one fixed pivot rule. The property $P$ asks whether \emph{some} sequence of improving moves is long, so a bound for one pivot rule does not give soundness.
+
+\subsection{Where the principle breaks}
+
+Completeness transfers to every local search with a bounded potential, but soundness does not. Already a small change to FLIP breaks it. In \emph{3-FLIP}, one move flips up to 3 vertices at once, and it is improving if it increases the cut weight. The potential is still $F_w$, so \cref{prop:generic-completeness} applies with $R=2m$. For a block length $b$ and a gain bound $\varepsilon$, let $P_3$ and $Q_3$ be the properties $P$ and $Q$ of the template with 3-FLIP moves in place of single flips, and let $T=b(\lfloor 2m/\varepsilon\rfloor+1)$. Here $b$, $\varepsilon$ and hence $T$ may depend on the graph. The following proposition says that soundness fails for every choice of them that keeps $T$ subexponential in $\sqrt n$.
+
+\begin{proposition}\label{prop:3flip}
+Let the weights be independent and uniform on $[-1,1]$. There are graphs with arbitrarily many vertices $n$ such that, for every choice of $b$ and $\varepsilon$ with $T\le 2^{o(\sqrt n)}$, the property $Q_3$ holds with high probability.
+\end{proposition}
+
+\begin{proof}
+Michel and Scott \cite[Thm~1.1]{MichelScott2023} show the following. For every $k$ there are graphs with $O(k)$ vertices on which, with weights uniform on an interval and a uniformly random starting cut, with high probability some execution of 3-FLIP takes $2^{\Omega(\sqrt k)}$ steps. We take the interval to be $[-1,1]$. An execution of 3-FLIP is a run of improving 3-FLIP moves from its starting cut. So with high probability over the weights, some starting cut has a run of $2^{\Omega(\sqrt k)}$ moves.
+
+The parameter $k$ is not the number of vertices, so we translate. These graphs have $n=O(k)$ vertices, so $2^{\Omega(\sqrt k)}=2^{\Omega(\sqrt n)}$. Also $n\to\infty$ as $k\to\infty$, since no run is longer than the number $2^n$ of cuts. Since $T\le 2^{o(\sqrt n)}$, the run is at least $T$ moves long for large $n$, so $P_3$ holds with high probability on these graphs. By \cref{prop:generic-completeness}, $P_3$ implies $Q_3$.
+\end{proof}
+
+The weights in \cref{prop:3flip} fit the random model of \cref{sec:prelim}: their density is $1/2$, so $\varphi=1$ works. In particular, FLIP's own choice $b=5n$ and $\varepsilon=1/(\varphi n^{C\sqrt{\log n}})$ gives $T=T^*=n^{O(\sqrt{\log n})}=2^{O(\log^{3/2}n)}$, which is $2^{o(\sqrt n)}$. Soundness for 3-FLIP at this threshold would say that $\Pr[Q_3]=o(1)$ on \emph{every} graph. The graphs of Michel and Scott violate this. Their lower bound holds only on some graphs, but one family of graphs is enough to refute a claim about all graphs. So no window lemma with a quasi-polynomial threshold exists for 3-FLIP. A weaker lemma with a threshold of about $2^{\Theta(\sqrt n)}$ is not excluded.
+
+One might hope to avoid proving soundness problem by problem, by transferring it along PLS reductions. This does not work, because a reduction need not map the random-weight distribution to the random-input distribution of the other problem (\cref{app:pls}).
+
+Finally, the fast replay of requirement~3 needs some care. If the weights are discretized on a coarse grid, then every run is short, $P$ fails on every input, and the principle holds for a trivial reason. \Cref{app:finite-bit} (\cref{lem:fine-grid}) shows that the grid used there is fine enough to avoid this.
+
+In short, the pigeonhole step comes for free, but the rarity of certificates has to be proved for each problem.

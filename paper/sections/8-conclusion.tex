@@ -1,0 +1,85 @@
+\section{Conclusion and open questions}\label{sec:conclusion}
+
+For FLIP, the no-coincidence principle is a theorem: a long run always
+contains a slow block, and on random weights slow blocks almost never exist
+(\cref{thm:ncp}). Its proof is the smoothed analysis of Chen et
+al.~\cite{Chen2020}; what the principle adds is that the reason for a long
+run is a short certificate. In the worst case, deciding \(P\) is
+PSPACE-complete when the threshold is exponential (\cref{thm:P-pspace},
+conditional on the cited Enforcing Theorem together with our modification,
+which is checked on paper only). At the principle's own threshold \(T^*\),
+the gap problem for \(P\) is in nondeterministic quasi-polynomial time, and it is NP-hard under
+Karp reductions, even with a gap of a factor~\(4\) (\cref{prop:P-Tstar},
+proved but not formalized). So at \(T^*\) a direct check of \(P\) is hard
+in the worst case unless \(\mathrm{P}=\mathrm{NP}\), but PSPACE-hardness is
+known only at exponential thresholds. That \(P\) at \(T^*\) is not in NP
+cannot be proved without a major separation, since the gap problem is in
+PSPACE and a proof would separate NP from PSPACE (for \(P\) at \(T^*\)
+exactly, this assumes that \(T^*\) is computable in polynomial time). But
+membership would give nondeterministic refutations of
+unsatisfiable formulas of length \(L\) that can be checked in time
+\(2^{O(L^{2/3})}\) (\cref{thm:nqp,cor:nqp}, proved on paper, not formalized).
+So under a nondeterministic form of the Satisfiability Hypothesis, which is
+our own and untested, a run is essentially the shortest certificate for
+\(P\) in the worst case. The hard instances are highly
+structured; whether the certificate does work on random weights that a
+direct check cannot do is open. Deciding \(Q\) is NP-complete in the worst case
+(\cref{thm:Q-hard}), as one expects for a property with short
+certificates. It is even strongly NP-hard, but only on instances where the
+gain bound \(\varepsilon\) never binds, so this says little about the
+principle. On random weights, which is the case the principle is about,
+\(Q\) can be refuted efficiently on graphs of low degree
+(\cref{prop:low-degree}), but not, as far as we know, on dense graphs.
+Beyond FLIP, completeness comes for free, while soundness needs a
+problem-specific window lemma, which fails for 3-FLIP (\cref{sec:beyond}).
+
+The following questions are open. Each is discussed where the pointer
+leads.
+\begin{enumerate}
+\item \emph{The loss of \(\sqrt{\log n}\).} Is the loss of \(\sqrt{\log n}\)
+  in the rank lemma necessary~\cite[Section~6]{Chen2020}? It is the reason
+  why our proof needs \(\varepsilon=n^{-\Theta(\sqrt{\log n})}\) and a
+  quasi-polynomial threshold (\cref{sec:why-eps}).
+\item \emph{Polynomial thresholds.} Is there a graph family with
+  \(\varphi=\mathrm{poly}(n)\) on which the probability of a run of \(T\)
+  flips does not tend to \(0\) for some superpolynomial \(T\)? This is
+  roughly the question whether FLIP has polynomial smoothed complexity on
+  general graphs, which is open
+  \cite{Schwartzman2023,MichelScott2023}. For constant \(\varphi\), it is
+  open whether long runs already become rare at polynomial length
+  (\cref{sec:runs-gap}).
+\item \emph{Superlinear lower bounds.} Is there a lower bound on the
+  longest run that is superlinear, holds with high probability for
+  \(\varphi=O(1)\), and applies to some graph family? On \(K_n\) we know of
+  no result that gives even a linear lower bound with high probability
+  (\cref{sec:runs-gap}).
+\item \emph{The dependence on \(\varphi\).} What is the right exponent of
+  \(\varphi\) in the threshold? The bound of Chen et al.\ is linear in
+  \(\varphi\), and \cref{prop:exp-runs} shows that some positive power is
+  needed (\cref{sec:runs-gap}).
+\item \emph{Nonnegative weights.} Our PSPACE-hardness reduction for \(P\)
+  uses negative weights. We know no way to remove the signs that preserves
+  the gap (\cref{sec:P:status}).
+\item \emph{Hardness of \(P\) at the principle's threshold.} At \(T^*\) the
+  gap problem is NP-hard under Karp reductions, and it lies in the class
+  \(\mathsf{C}_{3/2}\) of languages decided in nondeterministic time
+  \(2^{O(\log^{3/2}N)}\) and polynomial space at the same time. It is
+  outside NP under a nondeterministic form of the Satisfiability
+  Hypothesis, while a proof of this without assumptions would separate NP
+  from PSPACE (\cref{app:nqp}). Is it \(\mathsf{C}_{3/2}\)-hard under
+  polynomial-time reductions? This would
+  need a FLIP simulation of a clocked machine whose runs from all starts
+  are quasi-polynomially bounded (\cref{sec:nqp:missing}). And how hard is
+  \(P\) on random weights?
+\item \emph{Strong hardness of \(Q\) where \(\varepsilon\) binds.} Does
+  \(Q\) stay strongly NP-hard on instances where the gain bound
+  \(\varepsilon\) matters (\cref{sec:Q:hardness})?
+\item \emph{Refuting \(Q\) on dense graphs.} Can \(Q\) be refuted
+  efficiently on dense graphs with random weights? The same question is
+  open for the variant of \(Q\) that bounds each sum of the gains of two
+  consecutive flips of the same vertex, instead of the total gain of the
+  block (\cref{sec:Q:refuting}).
+\item \emph{Long runs on a grid.} Do instances with \(P\) exist in the
+  finite-bit model? Such an instance would need a run of length about
+  \(2^{p/2}\) with \(p\)-bit weights (\cref{app:finite-bit:grid}).
+\end{enumerate}

@@ -1,0 +1,114 @@
+\section{Preliminaries}\label{sec:prelim}
+
+This section fixes notation. We define FLIP and its runs, the random
+model for the weights, and the two properties \(P\) and \(Q\) that the
+no-coincidence principle connects. The only facts stated here are the
+formula for the gain of a flip and the range of the cut weight; all
+results start in \cref{sec:principle}.
+
+A word on status. Statements without a source are proved in this
+document. We mark results cited from the literature, arguments that are
+only sketched, and facts checked by computer. Where a statement says
+\emph{formalized in Lean}, a Lean~4 proof exists, with no \texttt{sorry}
+and only the standard axioms, of the statement itself or of the version
+described next to it (for example, with a lemma taken as a hypothesis, or
+for one designated start).
+
+\subsection{FLIP}\label{sec:prelim-flip}
+
+Let \(G=(V,E)\) be a simple graph with \(n\) vertices and \(m\) edges,
+and let \(w\in[-1,1]^E\) be edge weights, which may be negative. A
+\emph{cut} is a vector \(\sigma\in\{-1,1\}^V\); it puts each vertex
+\(v\) on the side \(\sigma(v)\). The \emph{complementary cut}
+\(\bar\sigma=-\sigma\) swaps the two sides. The \emph{cut weight} is the
+total weight of the edges whose ends lie on different sides:
+\[F_w(\sigma)=\sum_{uv\in E} w_{uv}\,\mathbf 1\{\sigma(u)\ne\sigma(v)\}.\]
+Each edge contributes a value in \([-1,1]\), so every cut weight lies in
+\([-\sum_e|w_e|,\sum_e|w_e|]\subseteq[-m,m]\). In particular, \(F_w\)
+takes its values in an interval of length at most
+\(2\sum_e|w_e|\le 2m\), and we use these two bounds
+throughout.\footnote{The true width is smaller: \(F_w\) lies between the
+  sum of the negative weights and the sum of the positive weights, an
+  interval of length \(\sum_e|w_e|\). The factor \(2\) costs nothing
+  that matters here.}
+
+\emph{Flipping} a vertex \(u\) moves it to the other side. Its
+\emph{gain} is the resulting change in \(F_w\). Flipping \(u\) at
+\(\sigma\) has gain
+\begin{equation}\label{eq:gain}
+  \sum_{x\sim u} w_{ux}\,\sigma(u)\sigma(x).
+\end{equation}
+To see this, note that the flip switches every edge at \(u\) between cut
+and uncut, and leaves all other edges alone. If \(\sigma(u)=\sigma(x)\),
+then the edge \(ux\) becomes cut and adds \(w_{ux}\); if
+\(\sigma(u)\ne\sigma(x)\), then it becomes uncut and removes \(w_{ux}\).
+In both cases the change is \(w_{ux}\sigma(u)\sigma(x)\). The formula
+holds for every flip, so gains can be negative. A flip is
+\emph{improving} if its gain is strictly positive.
+
+A \emph{run} from a starting cut \(\sigma_0\) is a sequence of improving
+flips, each applied to the cut produced by the previous ones. Its
+\emph{length} is its number of flips. A run need not end at a
+\emph{local optimum}, that is, at a cut with no improving flip. A
+\emph{pivot rule} chooses which improving vertex to flip next. FLIP fixes
+no pivot rule, and all our statements quantify over every choice. We
+write \(\Lambda(G,w)\) for the length of the longest run, over all
+starting cuts and all choices of flips, and drop \(w\) when the weights
+are clear. This is finite, because \(F_w\) strictly increases along a
+run, so no cut repeats.
+
+\paragraph{Random model.} The graph \(G\) is fixed and arbitrary. The
+weights \(W=(W_e)_{e\in E}\) are independent, and each \(W_e\) has a
+density on \([-1,1]\) bounded by \(\varphi\), so that
+\(\Pr[W_e\in I]\le\varphi\,|I|\) for every interval \(I\). In the
+literature this model is called \emph{smoothed}, following Chen et
+al.~\cite{Chen2020}. We assume \(\varphi\ge1\), which only simplifies
+constants: any density on \([-1,1]\) has mass \(1\) on an interval of
+length \(2\), so \(\varphi\ge1/2\) anyway. Think of \(\varphi\) as a
+constant unless stated otherwise. An event holds \emph{with high
+probability (w.h.p.)} if its probability is \(1-o(1)\) as
+\(n\to\infty\). Throughout, \(\log\) is the natural logarithm.
+
+\subsection{The properties \texorpdfstring{\(P\)}{P} and
+\texorpdfstring{\(Q\)}{Q} and the verifier}\label{sec:prelim-PQ}
+
+The principle uses three parameters:
+\begin{itemize}
+\item the block length \(b=5n\);
+\item the gain bound \(\varepsilon=1/\bigl(\varphi\,n^{C\sqrt{\log n}}\bigr)\),
+  where \(C\) is an absolute constant, chosen in \cref{sec:principle}
+  with \(C>1/c\) for the constant \(c\) of the rank lemma
+  (\cref{lem:rank});
+\item the threshold \(T^\ast=b\bigl(\lfloor 2m/\varepsilon\rfloor+1\bigr)
+  \approx 10\,nm\varphi\,n^{C\sqrt{\log n}}\).
+\end{itemize}
+So \(\varepsilon\) is tiny, and \(T^\ast\) is quasi-polynomial:
+\(n^{O(\sqrt{\log n})}\) for constant \(\varphi\), which grows faster
+than every polynomial but is far from exponential. The threshold
+\(T^\ast\) is \(b\) times the number of blocks used in the proof of
+\cref{prop:completeness}.
+
+For a threshold \(T\), the property \(P(T)\) says that
+\(\Lambda(G,w)\ge T\), that is, some starting cut has a run of at least
+\(T\) flips. We write \(P=P(T^\ast)\), and keep plain \(T\) for a free
+threshold. The property \(Q\) says that from some starting cut
+\(\sigma_0\), some sequence of \(b\) flips is improving at every step and
+has total gain at most \(\varepsilon\). We call such a sequence, together
+with \(\sigma_0\), a \emph{slow block}. Vertices may repeat in it, and
+each of its gains lies in \((0,\varepsilon]\). We write \(P(G,w)\) and
+\(Q(G,w)\) when the instance matters, and \(Q(\varepsilon)\) when we
+treat \(\varepsilon\) as a parameter (as in \cref{sec:runs,sec:Q}).
+\Cref{app:finite-bit} replaces \(\varepsilon\) by a dyadic value
+\(2^{-k}\).
+
+A \emph{certificate} for \(Q\) is a starting cut together with the names
+of \(b\) vertices. The verifier \(\mathsf V\) replays these flips in
+order and \emph{accepts} if every gain is positive and the gains sum to
+at most \(\varepsilon\). So \(Q(G,w)\) holds exactly when \(\mathsf V\)
+accepts some certificate. For example, if \(n=4\), then a block has
+\(20\) flips, and a certificate consists of \(4\) bits for the starting
+cut and \(20\) vertex names.
+
+Why not certify \(P\) by writing down the long run itself? Because
+\(T^\ast\) is superpolynomial, replaying such a run does not take
+polynomial time. A slow block has only \(5n\) flips.

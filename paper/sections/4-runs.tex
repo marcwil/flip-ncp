@@ -1,0 +1,511 @@
+\section{How long do FLIP runs get on random weights?}\label{sec:runs}
+
+This section asks how large the longest run \(\Lambda(G,W)\) is in the
+random model, and how the principle's threshold
+\(T^\ast\approx 10nm\varphi\,n^{C\sqrt{\log n}}\) (\cref{sec:prelim-PQ})
+compares with it. The short answer has three parts. With high
+probability every run on every graph has length at most
+\(\varphi\,n^{O(\sqrt{\log n})}\) \cite[Thm~1.1]{Chen2020}, and the
+soundness argument of \cref{sec:principle} gives an explicit tail bound
+in \(T\), which applies once \(T\) is quasi-polynomial. For constant
+\(\varphi\), long runs are known to occur with probability \(1\) only up
+to about \(n'/(\Delta+1)\) flips, where \(n'\) is the number of
+non-isolated vertices and \(\Delta\) the maximum degree. Between these
+two bounds lies a gap that is open.
+
+In this section \(P(T)\) denotes the event \(\Lambda(G,W)\ge T\) for a
+free threshold \(T\), and \(P=P(T^\ast)\). Since \(\Lambda\) is a maximum
+over all starting cuts and all choices of flips, an upper bound on
+\(\Lambda\) holds for every pivot rule.
+
+\subsection{Upper bounds}\label{sec:runs-upper}
+
+We first collect what is known for every weighting, then what is known
+for random weights. \Cref{tab:runs-literature} summarizes both.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.24\linewidth}p{0.2\linewidth}p{0.2\linewidth}p{0.27\linewidth}@{}}
+\toprule
+Weights & Graphs & Run length & Status \\
+\midrule
+every weighting & all & \(\Lambda\le 2^{n-1}-1\) & \cref{prop:worst} \\
+every weighting & trees & \(\Lambda\le n(n+1)/2\) & cited \cite[Thm~6.1]{KaznatcheevCohenJeavons2019} \\
+every weighting & max.\ degree 3 & polynomial & cited \cite{Poljak1995} \\
+some weighting & some graphs & exponential, every pivot rule & cited \cite{SchafferYannakakis1991} \\
+some weighting & some graphs of max.\ degree 4 & \(2^{\Omega(n)}\) & cited \cite{MonienTscheuschner2010}, \cite[Thm~1.2]{MichelScott2023} \\
+random & all & \(\varphi\,n^{O(\sqrt{\log n})}\) w.h.p. & cited \cite[Thm~1.1]{Chen2020} \\
+random & \(K_n\) & \(O(\varphi\,n^{7.83})\) w.h.p. & cited \cite[Thm~1.1]{BibakCarlsonChandrasekaran2018} \\
+Gaussian, greedy & \(K_n\) & about \(n\) & empirical \cite{Bussolari2003} \\
+Gaussian, reluctant & \(K_n\) & about \(n^2\) & empirical \cite{Bussolari2003} \\
+\bottomrule
+\end{tabular}
+\caption{Known bounds on the length of FLIP runs. The last two rows are
+single runs from a random start, not \(\Lambda\).}
+\label{tab:runs-literature}
+\end{table}
+
+\paragraph{Every weighting.} No graph allows runs longer than
+exponential, because the cut weight strictly increases along a run.
+
+\begin{proposition}[formalized in Lean]\label{prop:worst}
+For every graph \(G\) and every \(w\in[-1,1]^E\),
+\(\Lambda(G,w)\le 2^{n-1}-1\).
+\end{proposition}
+
+\begin{proof}
+Take a run of length \(\ell\) visiting the cuts
+\(\sigma_0,\dots,\sigma_\ell\). Each flip strictly increases \(F_w\), so
+\(F_w(\sigma_0)<\dots<F_w(\sigma_\ell)\) and the cuts are distinct. The
+complement \(\bar\sigma\) separates the same pairs of vertices as
+\(\sigma\), so \(F_w(\bar\sigma)=F_w(\sigma)\). If
+\(\bar\sigma_i=\sigma_j\), then \(F_w(\sigma_i)=F_w(\sigma_j)\), so
+\(i=j\); this is impossible because \(\bar\sigma_i\ne\sigma_i\). So the
+\(\ell+1\) cuts of the run and their \(\ell+1\) complements are
+\(2(\ell+1)\) distinct elements of \(\{-1,1\}^V\). Hence
+\(2(\ell+1)\le 2^n\), that is, \(\ell\le 2^{n-1}-1\).
+\end{proof}
+
+The bound is attained for \(n=3\). On the triangle with vertices
+\(1,2,3\), take \(w_{12}=1/2\), \(w_{23}=1\) and \(w_{13}=1/10\), and start
+with all vertices on one side. Flipping \(1\), then \(2\), then \(1\)
+again gains \(3/5\), \(1/2\) and \(2/5\), a run of \(3=2^{n-1}-1\) flips.
+We do not claim that the bound is tight for larger \(n\).
+
+Exponentially long runs do occur. Schäffer and Yannakakis
+\cite{SchafferYannakakis1991} constructed instances on which FLIP takes
+exponentially many moves under every pivot rule.\footnote{Their weights
+are nonnegative integers written in binary. Scaling them into \([0,1]\)
+keeps the same improving moves, but the scaled weights may need very
+fine precision.} The first such examples with maximum degree 4 are due
+to Monien and Tscheuschner \cite{MonienTscheuschner2010}. Michel and
+Scott \cite[Thm~1.2]{MichelScott2023} give, for each \(k\), a graph with
+\(O(k)\) vertices and maximum degree 4 and a starting cut from which the
+FLIP run takes \(\Omega(2^k)\) steps, so the run length is
+\(2^{\Omega(n)}\). The run is long under every pivot rule (end of their
+§2), and their Theorem~2.1 improves \(\Omega(2^k)\) to \(\Omega(3^k)\).
+These lower bounds are \(2^{\Omega(n)}\), but with a smaller constant in
+the exponent than the \(n-1\) of \cref{prop:worst}.
+
+Some graph classes are easy for every weighting. On trees,
+\(\Lambda\le n(n+1)/2\) \cite[Thm~6.1]{KaznatcheevCohenJeavons2019}. On
+graphs of maximum degree 3, FLIP runs in polynomial time
+\cite{Poljak1995}. Finding a local optimum by any method is a different
+question, and it is hard already a little above this degree: it is
+PLS-complete on graphs of maximum degree 5
+\cite{ElsasserTscheuschner2011} (\cref{app:pls}).
+
+\paragraph{Random weights.} In the random model the weights \(W_e\) are
+independent with densities bounded by \(\varphi\). The following bounds
+hold w.h.p.\ simultaneously for all runs from all starting cuts.
+\begin{itemize}
+\item \emph{General graphs.} Etscheid and Röglin
+\cite{EtscheidRoglin2017} proved that every run has length at most
+\(\varphi\,n^{O(\log n)}\). Chen, Guo, Vlatakis-Gkaragkounis,
+Yannakakis and Zhang \cite[Thm~1.1]{Chen2020} improved this to
+\(\varphi\,n^{O(\sqrt{\log n})}\). The principle of
+\cref{sec:principle} rests on their argument.
+\item \emph{Complete graphs.} On \(K_n\), every run has length
+\(O(\varphi\,n^{7.83})\) \cite[Thm~1.1]{BibakCarlsonChandrasekaran2018}.%
+\footnote{Their displayed exponent \((2+\sqrt2)(\sqrt2+\eta)\approx
+4.83+3.41\eta\) does not match their headline value \(7.83\), which we
+quote.} Earlier, Angel, Bubeck, Peres and Wei
+\cite{AngelBubeckPeresWei2016} proved \(O(\varphi^5 n^{15+\eta})\) and,
+in expectation, \(O_\varphi(n^{15})\). They conjecture that the right
+bound on \(K_n\) is \(n(\varphi\log n)^{O(1)}\)
+\cite[Conj.~1.7]{AngelBubeckPeresWei2016}.
+\item \emph{Low arboricity.} The \emph{arboricity} of a graph is the
+least number of forests into which its edges can be partitioned. On
+graphs of arboricity \(O(\log^{1-\beta}n)\) for a constant \(\beta>0\),
+runs have length \(\varphi\,\mathrm{poly}(n)\) \cite{Schwartzman2023}.
+\end{itemize}
+Whether FLIP has polynomial smoothed complexity on general graphs is
+open, as both Schwartzman \cite{Schwartzman2023} and Michel and Scott
+\cite{MichelScott2023} state. For 3-FLIP, where a move may flip up to
+three vertices, the picture changes; see \cref{prop:3flip}.
+
+\subsection{Typical runs}\label{sec:runs-typical}
+
+This subsection makes one point: \(P\) is about runs from adversarially
+chosen starting cuts with adversarially chosen flips, not about FLIP
+being slow from a random start. Simulated runs from random starts on
+\(K_n\) take about \(n\) to \(n^2\) flips (see below), the proved upper
+bounds for random weights range from \(n^{7.83}\) on \(K_n\) to
+\(\varphi\,n^{O(\sqrt{\log n})}\) on general graphs, and worst-case runs
+can be exponential. The threshold \(T^\ast\) has the same
+quasi-polynomial form as the general bound and is far above the
+simulated lengths.
+
+The bounds above say how long a run \emph{can} be. To see how long runs
+of natural strategies actually are on random weights, the only data we
+know of come from physics. FLIP on \(K_n\) with Gaussian weights is
+zero-temperature single-spin-flip dynamics in the Sherrington--Kirkpatrick
+(SK) spin glass: each vertex is a spin, and each improving flip lowers
+the energy. Two natural pivot rules are \emph{greedy}, which flips a
+vertex of largest gain, and \emph{reluctant}, which flips a vertex of
+smallest positive gain.
+
+Bussolari, Contucci, Degli Esposti and Giardinà \cite{Bussolari2003}
+count the flips until a local optimum is reached from a random start.
+On SK the number grows about linearly in \(n\) for greedy and about
+quadratically for reluctant; their fitted exponents are \(n^{1.04}\) and
+\(n^{2.07}\) \cite[Sec.~4]{Bussolari2003}. On the Sine model, another
+mean-field spin model, they find about \(0.25n\) flips for greedy and
+about \(0.10\,n^{1.90}\) for reluctant \cite[Sec.~3]{Bussolari2003}.
+These are fits to simulation data, not theorems. Gaussian weights are
+unbounded, so SK lies just outside the bounded-density model, and the
+comparison with \(\Lambda\) is loose: the simulations measure single
+runs from random starts, while \(\Lambda\) is a maximum over all starts
+and all choices of flips.
+
+Little is proved about typical runs. One easy fact is a linear lower
+bound in expectation at bounded degree, for a run from a random start
+that continues until it reaches a local optimum. This is a statement
+about the typical run, not about \(\Lambda\), and nothing later depends
+on it. The proof counts the vertices that can still improve. Call a
+vertex \emph{improvable} at a cut if flipping it has positive gain.
+
+\begin{proposition}\label{prop:random-start}
+Let \(n'\) be the number of non-isolated vertices and \(\Delta\) the
+maximum degree. Fix any pivot rule. A run from a uniformly random
+starting cut that stops at a local optimum has expected length at least
+\(n'/(2(\Delta+1))\).
+\end{proposition}
+
+\begin{proof}
+Flipping \(u\) changes only the gains of \(u\) and its at most \(\Delta\)
+neighbours (\cref{eq:gain}). So each flip lowers the number of
+improvable vertices by at most \(\Delta+1\). At a local optimum no
+vertex is improvable. So a run that starts with \(k\) improvable
+vertices and stops at a local optimum has at least \(k/(\Delta+1)\)
+flips, whichever vertices it flips.
+
+It remains to count the improvable vertices at the start. The gain of a
+non-isolated vertex is a nonzero signed sum of independent weights with
+densities, so it is nonzero almost surely. Changing the side of \(v\) in
+the starting cut negates the gain of \(v\). So in a uniformly random
+starting cut each non-isolated vertex is improvable with probability
+\(1/2\), and the expected number of improvable vertices is \(n'/2\). The
+expected length is therefore at least \(n'/(2(\Delta+1))\).
+\end{proof}
+
+So the expected length is \(\Omega(n')\) at bounded degree. Beyond this
+and the upper bounds of \cref{sec:runs-upper}, we know of no rigorous
+result on the typical run length on SK.
+
+\subsection{A tail bound in \texorpdfstring{\(T\)}{T}}\label{sec:runs-tail}
+
+Does the soundness argument control only the probability of a long run,
+or also the expected maximal run length \(\mathbb E[\Lambda]\)? The answer
+is: only the tail. It gives a tail bound in \(T\)
+(\cref{prop:tail}), but one that decays too slowly to bound
+\(\mathbb E[\Lambda]\) usefully.
+
+At the threshold \(T^\ast\), \cref{prop:quant} gives
+\(\Pr[P(T^\ast)]\le 8n^{1-cC}\). We now fix \(n\) and ask how fast
+\(\Pr[P(T)]\) falls as \(T\) grows. The soundness argument answers this
+too, if we choose the tolerance \(\varepsilon\) to match \(T\) instead of
+fixing it.
+
+Two facts from \cref{sec:principle} hold for every tolerance, not only
+for the principle's. Write \(Q(\varepsilon)\) for the property \(Q\) with
+tolerance \(\varepsilon\), as in \cref{sec:prelim-PQ}. First,
+\cref{prop:completeness} holds for every \(\varepsilon>0\): if
+\(T\ge 5n(\lfloor 2m/\varepsilon\rfloor+1)\), then \(P(T)\) implies
+\(Q(\varepsilon)\). Second, the union bound in the proof of
+\cref{thm:ncp} gives the series \eqref{eq:series}: for
+\(n\ge\max(n_0,2)\) and every \(\varepsilon\) with \(\varphi\varepsilon<1\),
+\[
+\Pr[Q(\varepsilon)]\;\le\;\sum_{\ell=1}^{5n}(4n)^\ell\,(\varphi\varepsilon)^{c\ell/\sqrt{\log n}} .
+\]
+Here \(c\) and \(n_0\) are the constants of the rank lemma
+(\cref{lem:rank}). The \(\ell\)-th term bounds the probability that one
+of the at most \((4n)^\ell\) descriptions of length \(\ell\) is bad
+(\cref{sec:soundness}). We now choose \(\varepsilon\) as a function of \(T\) and
+combine the two facts.
+
+\begin{proposition}\label{prop:tail}
+Let \(n\ge\max(n_0,2)\) and
+\(T\ge 5n+10nm\varphi\,(8n)^{\sqrt{\log n}/c}\). Then
+\[\Pr[\Lambda\ge T]\;\le\;8n\left(\frac{10nm\varphi}{T-5n}\right)^{c/\sqrt{\log n}} .\]
+\end{proposition}
+
+\begin{proof}
+Set \(\varepsilon=10nm/(T-5n)\) and
+\(q=4n(\varphi\varepsilon)^{c/\sqrt{\log n}}\). Then the claimed bound is
+\(2q\), and \(q\) is the first term of the series \eqref{eq:series}.
+
+Since \(2m/\varepsilon=(T-5n)/(5n)\), we have
+\(5n(\lfloor 2m/\varepsilon\rfloor+1)\le 5n(2m/\varepsilon+1)=T\), so
+completeness gives \(\Pr[P(T)]\le\Pr[Q(\varepsilon)]\).
+
+Next we translate the hypothesis on \(T\). Dividing by \(T-5n\) and
+raising both sides to the power \(c/\sqrt{\log n}>0\), it says
+\[(\varphi\varepsilon)^{c/\sqrt{\log n}}
+=\left(\frac{10nm\varphi}{T-5n}\right)^{c/\sqrt{\log n}}\le\frac1{8n},\]
+that is, \(q\le1/2\). In particular \(\varphi\varepsilon<1\), so
+\eqref{eq:series} applies. Its \(\ell\)-th term is
+\((4n(\varphi\varepsilon)^{c/\sqrt{\log n}})^\ell=q^\ell\), so the series
+is geometric with ratio \(q\). Hence
+\[\Pr[P(T)]\le\sum_{\ell\ge1}q^\ell=\frac{q}{1-q}\le 2q .\qedhere\]
+\end{proof}
+
+As a check, at the principle's tolerance
+\(\varepsilon=1/(\varphi n^{C\sqrt{\log n}})\) we have
+\(\varphi\varepsilon=n^{-C\sqrt{\log n}}\), so
+\(q=4n(\varphi\varepsilon)^{c/\sqrt{\log n}}=4n^{1-cC}=\xi\), the quantity
+in \cref{prop:quant}. The same computation shows how long a run must be
+before its probability is at most \(n^{-\gamma}\), for \(\gamma\ge0\).
+The bound \(2q\) is at most \(n^{-\gamma}\) exactly when
+\((10nm\varphi/(T-5n))^{c/\sqrt{\log n}}\le 1/(8n^{\gamma+1})\), so
+\[T\;\ge\;5n+10nm\varphi\,(8n^{\gamma+1})^{\sqrt{\log n}/c}\]
+suffices; it also satisfies the hypothesis of \cref{prop:tail}.
+
+The tail decays like \(T^{-c/\sqrt{\log n}}\), a polynomial whose
+exponent goes to \(0\) with \(n\). It says nothing below the stated
+range, and that range starts at a quasi-polynomial value: for constant
+\(\varphi\), \(T\) must be at least
+\(10nm\varphi(8n)^{\sqrt{\log n}/c}=n^{\Theta(\sqrt{\log n})}\). The
+prefactor is harmless by comparison. For constant \(\varphi\), since
+\(m<n^2\), we have \(\log(10nm\varphi)=O(\log n)\), so
+\((10nm\varphi)^{c/\sqrt{\log n}}=e^{O(\sqrt{\log n})}=n^{o(1)}\), and the
+prefactor \(8n(10nm\varphi)^{c/\sqrt{\log n}}\) is \(n^{1+o(1)}\).
+
+The tail is too weak to give a useful bound on the expectation. Its
+exponent \(\alpha=c/\sqrt{\log n}\) is less than \(1\) for large \(n\).
+Summing the tail over \(T\) up to the deterministic cap \(2^{n-1}\) of
+\cref{prop:worst} therefore gives about \(2^{(n-1)(1-\alpha)}\), which is
+\(2^{n-\Theta(n/\sqrt{\log n})}\): still exponential, and only slightly
+better than the trivial bound \(\mathbb E[\Lambda]<2^{n-1}\). This
+matches the literature: Chen et al.\ also state their theorem only with
+probability \(1-o(1)\), not in expectation.
+
+The bounds of this subsection hold for every graph, so they are
+pessimistic on many specific graphs. On \(K_n\), for example,
+\(\Pr[P(T)]\to0\) already for \(T\ge C'\varphi n^{7.83}\) with a suitable
+constant \(C'\) \cite[Thm~1.1]{BibakCarlsonChandrasekaran2018}, a
+polynomial threshold. On trees the event \(P\) is impossible:
+\(\varphi\ge1\) gives \(\varepsilon\le1\), so
+\(T^\ast\ge 5n(2m+1)=5n(2n-1)\), which exceeds the bound \(n(n+1)/2\) on
+every run on a tree \cite[Thm~6.1]{KaznatcheevCohenJeavons2019}.
+
+\subsection{Lower bounds}\label{sec:runs-lower}
+
+A lower bound here means a threshold \(T\) for which long runs occur
+with probability \(1\). For constant \(\varphi\), the general lower bound
+is small: about \(n'/(\Delta+1)\) flips. It comes from independent sets,
+whose vertices can flip one at a time without affecting each other.
+
+\begin{proposition}[formalized in Lean]\label{prop:indep-runs}
+Let \(I\) be an independent set of non-isolated vertices. Then
+\(\Pr[P(T)]=1\) for every \(T\le|I|\). In particular, \(\Pr[P(1)]=1\)
+whenever \(m\ge1\).
+\end{proposition}
+
+\begin{proof}
+Put every vertex outside \(I\) on the same side. For \(v\in I\) let
+\(s_v=\sum_{e\ni v}W_e\) be the sum of the weights of the edges at \(v\).
+All neighbours of \(v\) lie outside \(I\), so they are on one common
+side, and flipping \(v\) changes \(F_W\) by \(s_v\) or by \(-s_v\),
+depending on which side \(v\) starts on. Since \(v\) is not isolated and
+the weights have densities, \(s_v\ne0\) almost surely. Start each
+\(v\in I\) on the side from which flipping it gains \(|s_v|>0\). Now flip
+the vertices of \(I\) one by one. Each flip is improving, and it does not
+change the gain of any other vertex of \(I\), because no two vertices of
+\(I\) are adjacent. This gives a run of \(|I|\) flips almost surely.
+\end{proof}
+
+A greedy independent set turns this into a bound in terms of \(n'\) and
+\(\Delta\). Unlike \cref{prop:random-start}, which is about the expected
+length of a run from a random start, this bounds the longest run
+\(\Lambda\).
+
+\begin{corollary}[formalized in Lean except the greedy step]\label{cor:general-lower}
+Let \(n'\) be the number of non-isolated vertices and \(\Delta\) the
+maximum degree. Then \(\Lambda(G,W)\ge n'/(\Delta+1)\) almost surely.
+\end{corollary}
+
+\begin{proof}
+Choose non-isolated vertices greedily, each time deleting the chosen
+vertex and its at most \(\Delta\) neighbours. This gives an independent
+set of at least \(n'/(\Delta+1)\) non-isolated vertices. Apply
+\cref{prop:indep-runs}.
+\end{proof}
+
+Up to constants, this cannot be improved in general. On a perfect
+matching, \(\Lambda=n/2\) for all nonzero weights. Indeed, each edge is a
+separate component, and a flip in a component changes only that
+component's edge between uncut and cut; an improving flip must cut an
+edge of positive weight or uncut one of negative weight, so each
+component flips at most once in a run. On trees, \cref{prop:indep-runs}
+gives \(\Pr[P(T)]=1\) for \(T\le n/2\): for \(n\ge2\) the larger side of
+the bipartition is an independent set of at least \(n/2\) non-isolated
+vertices.
+
+\paragraph{Paths: the weight law matters.}
+Beyond constant \(\varphi\), much longer runs can be forced, and on paths
+this already happens at polynomial scale. Let the path \(P_n\) have
+vertices \(0,1,\dots,n-1\) and edges \(e_j=\{j-1,j\}\) for
+\(j=1,\dots,n-1\). If the weights increase along the path, the longest
+run is quadratic, and we can compute it exactly. \Cref{sec:Q} uses this
+path as a padding gadget.
+
+\begin{proposition}\label{prop:ordered-path}
+If \(0<w_{e_1}<\dots<w_{e_{n-1}}\), then \(\Lambda(P_n,w)=n(n-1)/2\).
+\end{proposition}
+
+\begin{proof}
+Call an uncut edge a \emph{token}. We first list the improving flips. An
+internal vertex \(j\), with \(1\le j\le n-2\), lies between \(e_j\) and
+\(e_{j+1}\), and flipping it switches both edges between cut and uncut.
+\begin{itemize}
+\tightlist
+\item If \(e_j\) is cut and \(e_{j+1}\) carries a token, the token moves
+  down to \(e_j\), with gain \(w_{e_{j+1}}-w_{e_j}>0\).
+\item If both edges carry tokens, both tokens are removed, with gain
+  \(w_{e_j}+w_{e_{j+1}}>0\).
+\item In the other two cases a token moves up to a heavier edge, or two
+  tokens are created, and the gain is negative.
+\end{itemize}
+An end vertex lies on one edge only, and flipping it is improving exactly
+when that edge carries a token, which is then removed.
+
+\emph{Upper bound.} Let \(\Phi=\sum_{e_j\text{ uncut}}j\), an integer
+with \(0\le\Phi\le\sum_{j=1}^{n-1}j=n(n-1)/2\). The three improving moves
+lower \(\Phi\) by \(1\) (a token moves from \(e_{j+1}\) to \(e_j\)), by
+\(2j+1\) (tokens on \(e_j,e_{j+1}\) are removed) and by \(j\ge1\) (the
+token on an end edge \(e_j\) is removed). So every run has at most
+\(n(n-1)/2\) flips.
+
+\emph{Lower bound.} Start with all vertices on one side, so every edge
+carries a token, and remove the tokens from the lightest edge upward. When
+the token of \(e_j\) is due, the edges \(e_1,\dots,e_{j-1}\) are cut.
+Flip vertices \(j-1,j-2,\dots,1\) to walk this token down to \(e_1\); each
+of these moves is improving, because the edge below the token is cut.
+Then flip vertex \(0\) to remove it. Afterwards \(e_1,\dots,e_j\) are cut.
+Removing the token of \(e_j\) takes \(j\) flips, for
+\(\sum_{j<n}j=n(n-1)/2\) flips in total.
+\end{proof}
+
+For example, let \(W_{e_j}\) be uniform on the open interval
+\(((j-1)/n,\,j/n)\). These weights are ordered surely, and the law has
+density \(n\) on an interval of length \(1/n\), so \(\varphi=n\) and
+\(\Lambda=n(n-1)/2\) surely.
+
+\emph{I.i.d.\ weights (sketched, not formalized).} If the \(|w_e|\) are
+i.i.d.\ with an atomless law, then
+\[\mathbb E[\Lambda]\le(2e-3)(n-1)<2.44\,n .\]
+The idea, for positive weights, is again to treat each uncut edge as a
+token. Tokens are never created; each flip moves one token to a
+neighbouring edge of smaller \(|w|\) or removes tokens, and a token
+never turns around. So \(\Lambda\) is at most \(n-1\) plus the total
+length of the strictly descending walks from all edges. Under i.i.d.\
+weights, the descent from an edge in one direction has length at least
+\(k\) with probability \(1/(k+1)!\), so its expected length is
+\(\sum_{k\ge1}1/(k+1)!=e-2\). With two directions at each of the \(n-1\)
+edges, this gives \((n-1)(1+2(e-2))=(2e-3)(n-1)\). The full argument is
+not written out here.
+
+So on paths the longest run is \(\Theta(n)\) for i.i.d.\ weights (the
+lower bound \(n/2\) is the tree case above) but \(\Theta(n^2)\) once
+\(\varphi\ge n\) lets the weight law fix the order of the weights. Already
+at polynomial scale, the longest run depends on \(\varphi\) and not only
+on \(n\).
+
+\paragraph{Exponentially concentrated weights.} At exponential
+\(\varphi\) the random model even allows exponential runs with
+probability \(1\). The idea is to concentrate the weights so close to a
+worst-case instance that its long run survives every perturbation. The
+worst-case instance is the counter \(D_N\) of \cref{lem:counter}: it has
+\(4N\) vertices, integer weights of absolute value at most \(9^N\), and a
+run of \(2^{N+1}-2\) flips from the cut with all vertices on one side.
+
+\begin{proposition}[a weaker constant is formalized in Lean]\label{prop:exp-runs}
+For every \(N\ge1\) there are a graph \(G_N\) with \(n=4N\) vertices and
+maximum degree \(\Delta\), and weights \(w^N\in[-1,1]^E\), with the
+following property. Let \(h=1/(9^N\Delta)\). If the random weights
+satisfy \(|W_e-w^N_e|<h\) for every edge \(e\) almost surely, then
+\(\Pr[P(2^{N+1}-2)]=1\). Such random weights exist with density bound
+\(\varphi=9^N\Delta\): let the \(W_e\) be independent, each uniform on an
+interval of length \(h\) inside \([-1,1]\) that contains \(w^N_e\).
+\end{proposition}
+
+\begin{proof}
+Let \(G_N\) be the graph of the counter \(D_N\), let \(M\ge1\) be the
+largest absolute value of its integer weights, so \(M\le 9^N\), and let
+\(w^N\) be its weights divided by \(M\). Then every weight of \(w^N\)
+lies in \([-1,1]\) and is an integer multiple of \(1/M\). By
+\cref{eq:gain}, every gain under \(w^N\) is then an integer multiple of
+\(1/M\), so every improving flip gains at least \(1/M\ge 9^{-N}\).
+
+Now take the run of \(2^{N+1}-2\) flips under \(w^N\) given by
+\cref{lem:counter}, and replay the same flips from the same start under
+\(W\). By \cref{eq:gain}, the gain of a flip of \(u\) changes by at most
+\(\sum_{x\sim u}|W_{ux}-w^N_{ux}|<\deg(u)\,h\le 9^{-N}\). So every flip
+of the run stays improving, and the run has length \(2^{N+1}-2\) under
+\(W\) almost surely. The uniform laws have density \(1/h=9^N\Delta\), and
+\(|W_e-w^N_e|\le h\), with equality only with probability \(0\).
+\end{proof}
+
+\noindent The Lean formalization proves the version with closeness
+\(1/(2\cdot9^N m)\) and density bound \(2\cdot9^N m\); since
+\(\Delta\le m\), this is implied by \cref{prop:exp-runs}. It takes the
+closeness as an almost-sure hypothesis; that the uniform laws satisfy it
+is not formalized.
+
+In terms of \(\varphi\), we have \(9^N=\varphi/\Delta\), so the run has
+length at least \(2^N=(\varphi/\Delta)^{\log 2/\log 9}\approx(\varphi/\Delta)^{0.315}\),
+and \(\Delta<4N=O(\log\varphi)\). Consequently, no bound of the form
+``\(\Pr[P(T)]\to0\) for \(T\ge\varphi^{o(1)}n^{O(\sqrt{\log n})}\)'' can
+hold for all \(\varphi\). Indeed, along this family \(n=4N\) and
+\(\varphi\le 4N\cdot 9^N\), so \(\varphi^{o(1)}=2^{o(N)}\) and
+\(n^{O(\sqrt{\log n})}=2^{O(\log^{3/2}N)}=2^{o(N)}\), while
+\(\Pr[P(2^{N+1}-2)]=1\).
+
+\subsection{The gap}\label{sec:runs-gap}
+
+\Cref{tab:runs-gap} collects, for each regime, the largest threshold
+\(T\) for which \(\Pr[P(T)]=1\) is known and the smallest threshold for
+which \(\Pr[P(T)]\to0\) is known.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.3\linewidth}p{0.3\linewidth}p{0.32\linewidth}@{}}
+\toprule
+Regime & Largest \(T\) known with \(\Pr[P(T)]=1\) & Smallest \(T\) known with \(\Pr[P(T)]\to0\) \\
+\midrule
+any \(G\), \(\varphi=O(1)\) & \(n'/(\Delta+1)\) & \(\varphi\,n^{O(\sqrt{\log n})}\) \\
+trees & \(n/2\); \(n(n-1)/2\) on paths with \(\varphi\ge n\) (\cref{prop:ordered-path}) & \(n(n+1)/2+1\) (deterministic) \\
+paths, i.i.d.\ weights & \(n/2\) (as for trees) & any \(T=\omega(n)\) (sketched)\footnotemark \\
+\(K_n\) & \(1\) & \(O(\varphi\,n^{7.83})\) \\
+counter graph, \(\varphi=9^{n/4}\Delta\) & \(2^{n/4+1}-2\) & \(2^{n-1}\) (deterministic) \\
+\bottomrule
+\end{tabular}
+\caption{The gap between lower and upper bounds on long runs in the
+random model.}
+\label{tab:runs-gap}
+\end{table}
+\footnotetext{From the sketched bound \(\mathbb E[\Lambda]<2.44n\) and
+Markov's inequality, \(\Pr[P(T)]\le 2.44n/T\), which tends to \(0\) when
+\(T=\omega(n)\).}
+
+For general graphs with constant \(\varphi\), the gap runs from about
+\(n'/(\Delta+1)\) to quasi-polynomial. The statement that \(\Pr[P(T)]=1\)
+is known only up to about \(n'/(\Delta+1)\) flips is specific to
+constant \(\varphi\): with \(\varphi\ge n\) paths give \(n(n-1)/2\), and
+with exponential \(\varphi\) the counter graph gives exponential runs
+(\cref{prop:exp-runs}). For constant \(\varphi\), whether long runs
+become rare already at polynomial length is open.
+
+Three questions are open. First, is there a graph family with
+\(\varphi=\mathrm{poly}(n)\) for which \(\Pr[P(T)]\) does not tend to
+\(0\) for some superpolynomial \(T\)? Roughly, this asks whether FLIP is
+smoothed-polynomial on general graphs, which is open according to
+Schwartzman \cite{Schwartzman2023} and Michel and Scott
+\cite{MichelScott2023}. Second, is there any superlinear lower bound that
+holds with high probability, for \(\varphi=O(1)\), on some graph family?
+On \(K_n\) we know of no result that even gives \(\Lambda=\Omega(n)\) with
+high probability. Third, what is the right exponent of \(\varphi\) in the
+threshold? The upper bound of Chen et al.\ is linear in \(\varphi\), while
+\cref{prop:exp-runs} shows that at exponential \(\varphi\) some positive
+power of \(\varphi\) is needed.

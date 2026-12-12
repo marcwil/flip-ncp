@@ -1,0 +1,950 @@
+\section{Is \texorpdfstring{$P$}{P} at the principle's threshold in NP?}\label{app:nqp}
+
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\NTISP}{\mathrm{NTISP}}
+\newcommand{\DSPACE}{\mathrm{DSPACE}}
+\newcommand{\Cthree}{\mathsf{C}_{3/2}}
+\newcommand{\Fals}{\mathrm{Fals}}
+\newcommand{\occ}{\mathrm{occ}}
+
+\Cref{prop:P-Tstar} shows that deciding \(P=P(T^*)\) is NP-hard. This
+appendix asks whether it is also in NP. If it were, \(P\) itself would have
+short certificates, and the detour through the slow-block property \(Q\)
+would not be needed (\cref{sec:P:status}). We cannot settle the question,
+and we show that no proof of non-membership without assumptions is within
+reach: \(P(T^*)\) lies in PSPACE, so such a proof would separate NP from
+PSPACE (\cref{sec:nqp:barrier}). What
+we do prove, without assumptions, is that membership would have a
+surprising consequence: if \(P(T^*)\in\mathrm{NP}\), then unsatisfiable CNF
+formulas of length \(L\) have nondeterministic refutations that can be
+checked in time \(2^{O(L^{2/3})}\) (\cref{thm:nqp,cor:nqp}). This is our
+main result about the question. Under a nondeterministic form of the
+Satisfiability Hypothesis, which we formulate ourselves and whose
+plausibility is untested, it follows that \(P(T^*)\notin\mathrm{NP}\), and
+that a run of length about \(T^*\) is essentially an optimal certificate
+(\cref{sec:nqp:consequences}).
+
+The reduction behind \cref{thm:nqp} has two parts. The first is a new
+gadget with \(O(L)\) vertices, the \emph{forced counter}, whose flag vertex
+can flip in a run from its start if and only if the formula is
+unsatisfiable (\cref{sec:nqp:counter}). The second turns this flag into a
+gap at \(T^*\) with the lock and the amplifier of \cref{sec:P}, and pads the
+instance until \(T^*\) has the right size (\cref{sec:nqp:padding}). The lock
+starts a long counter once the flag has flipped, and the amplifier
+multiplies the run length from the designated start while adding little to
+the runs from other starts. The reduction does not use the cited Enforcing
+Theorem (\cref{lem:enforcing}), on which the PSPACE-hardness of \cref{sec:P}
+rests.
+
+\paragraph{Status.} Everything in this appendix is proved on paper and
+nothing is formalized. The forced counter is also checked by computer on
+small instances. The original checks evaluated every local field in every
+state of 25 small formulas, and searched all reachable states for 1900
+formulas and a few larger ones. An independent re-implementation, written
+from the construction alone, evaluated all \(6.2\) million states of 280
+formulas and searched all reachable states for 1100 formulas. Neither
+found a violation. The lock bounds of \cref{lem:glock} were checked by
+exhaustive search on 1050 small random instances. The scripts are in
+\texttt{scripts/forced-counter/} and
+\texttt{scripts/forced-counter-independent/} of the repository of this
+write-up. We use \cref{lem:counter,lem:amplifier,lem:fields} and the
+choice of the counter length in \cref{app:Tstar} exactly as stated there.
+
+\subsection{Upper bounds and a barrier}\label{sec:nqp:barrier}
+
+We first bound the complexity of \(P(T^*)\) from above. The bounds say that
+\(P(T^*)\) needs only polynomial memory, and this is what blocks a proof of
+non-membership without assumptions.
+
+\paragraph{The exact threshold.} Deciding \(P(T^*)\) exactly means comparing
+the longest run with \(T^*=5n(\lfloor2mK_n\rfloor+1)\), where
+\(K_n=1/\varepsilon=\varphi\,n^{C\sqrt{\log n}}\) as in \cref{app:Tstar}. The
+number \(2mK_n\) is in general irrational, and we have no bound on its
+distance from the nearest integer, so we do not know how to compute its
+floor in polynomial time. The gap version avoids this. We call
+\emph{gap-\(P(T^*)\)} the promise problem whose yes-instances are the
+weighted graphs with \(\Lambda(G,w)\ge T^*(n,m)\) and whose no-instances are
+those with \(\Lambda(G,w)<T^*(n,m)/4\), as in \cref{prop:P-Tstar}. We say that
+a promise problem lies in a class if some language in the class contains
+all its yes-instances and none of its no-instances. As in \cref{app:Tstar},
+let \(C\) and \(\varphi\) be rational, so that a rational
+\(\tilde K\in[K_n,1.01\,K_n]\) is computable in time polynomial in \(\log n\),
+and put \(T'=\lceil10nm\tilde K/1.01\rceil\). For \(m\ge1\) we have
+\(T^*/4<T'\le T^*\). Indeed, \(10nm\tilde K/1.01\le10nmK_n=5n\cdot2mK_n\le
+T^*\), and \(T^*\le10nmK_n+5n\le2\cdot10nmK_n<4\,T'\), because \(2mK_n\ge1\)
+(recall \(\varphi\ge1\) from \cref{sec:prelim-flip}, so \(K_n\ge1\)). Graphs
+without edges have \(\Lambda=0<T^*/4\), so they are no-instances. So the
+language ``\(m\ge1\) and \(\Lambda(G,w)\ge T'\)'', with \(T'\) computable in
+polynomial time, separates the yes-instances of gap-\(P(T^*)\) from its
+no-instances. Whenever we speak of the exact
+problem \(P(T^*)\) below, we assume that \(T^*\) is computable in
+polynomial time, and we say so.
+
+\paragraph{Upper bounds.} Write \(\NTISP(t,s)\) for the class of languages
+accepted by nondeterministic Turing machines that use time \(O(t)\) and
+space \(O(s)\) at the same time. Let \(N\) denote the input length. Recall
+that \(\log_2T^*=\Theta(\log^{3/2}n)\).
+
+\begin{proposition}\label{prop:nqp-upper}
+Gap-\(P(T^*)\) lies in each of the following classes:
+\begin{enumerate}
+\item[(a)] \(\NTISP\bigl(T^*N^{O(1)},N^{O(1)}\bigr)\);
+\item[(b)] deterministic space \(O(n\log T^*)=O(n\log^{3/2}n)\) besides the
+  input;
+\item[(c)] alternating polynomial time with \(O(\log T^*)=O(\log^{3/2}n)\)
+  alternations.
+\end{enumerate}
+If \(T^*\) is computable in polynomial time, the same holds for \(P(T^*)\).
+\end{proposition}
+
+\begin{proof}
+We decide whether \(m\ge1\) and \(\Lambda(G,w)\ge T'\), or whether
+\(\Lambda(G,w)\ge T^*\) for the exact problem. Write \(T\) for this threshold;
+the test \(m\ge1\) is trivial.
+
+(a) Guess a starting cut. Then guess the flips one at a time, check with
+\eqref{eq:gain} that each has positive gain, and count them up to \(T\).
+The machine stores the current cut and a counter of \(O(\log T)\) bits, and
+each step takes polynomial time. This is the proof of
+\cref{prop:P-in-pspace} with the running time read off.
+
+(b), (c) Let \(\mathrm{Path}_\ell(\sigma,\sigma')\) mean that there is a run of
+exactly \(\ell\) flips from the cut \(\sigma\) to the cut \(\sigma'\). A run of at
+least \(T\) flips has a prefix of exactly \(T\) flips, so the question is
+whether \(\mathrm{Path}_T(\sigma,\sigma')\) holds for some \(\sigma,\sigma'\).
+Splitting a run at its middle gives
+\[
+  \mathrm{Path}_\ell(\sigma,\sigma')\iff\exists\sigma''\,
+  \bigl[\mathrm{Path}_{\lceil\ell/2\rceil}(\sigma,\sigma'')\wedge
+  \mathrm{Path}_{\lfloor\ell/2\rfloor}(\sigma'',\sigma')\bigr].
+\]
+This recursion has depth \(\lceil\log_2T\rceil\), and each level handles
+\(O(n)\) bits. An alternating machine guesses \(\sigma''\) existentially and
+picks one of the two halves universally, which gives (c). Evaluating the
+same recursion depth first, as in Savitch's theorem, gives (b).
+\end{proof}
+
+By (a), gap-\(P(T^*)\) lies in the class
+\[
+  \Cthree=\bigcup_{c\ge1}\NTISP\bigl(2^{c\log^{3/2}N},\,N^{c}\bigr)
+\]
+of languages decided in nondeterministic time \(2^{O(\log^{3/2}N)}\) and
+polynomial space at the same time. It contains NP and
+\(\mathrm{NSPACE}(\log^{3/2}N)\), and it is contained in
+\(\mathrm{PSPACE}\cap\mathrm{NQP}\), where
+\(\mathrm{NQP}=\bigcup_c\NTIME(2^{\log^cN})\) is nondeterministic
+quasi-polynomial time. It is closed under polynomial-time Karp
+reductions, because \(\log^{3/2}(N^k)=k^{3/2}\log^{3/2}N\).
+
+\paragraph{The barrier.} The next proposition says what a proof of
+non-membership would imply. Part~(a) is the main point. Part~(b) concerns
+the route through the nondeterministic time hierarchy theorem
+\cite{Cook1972,SeiferasFischerMeyer1978,Zak1983}: show that \(P(T^*)\) is
+hard for \(\NTIME(t)\) for some superpolynomial \(t\), and conclude that it
+is outside NP. Part~(c) makes precise why PSPACE-hardness at \(T^*\) is
+implausible.
+
+\begin{proposition}[barrier]\label{prop:nqp-barrier}
+\leavevmode
+\begin{enumerate}
+\item[(a)] If \(\mathrm{NP}=\mathrm{PSPACE}\), then gap-\(P(T^*)\) lies in NP;
+  if \(T^*\) is also computable in polynomial time, then
+  \(P(T^*)\in\mathrm{NP}\). So a proof that \(P(T^*)\notin\mathrm{NP}\) would
+  prove \(\mathrm{NP}\ne\mathrm{PSPACE}\).
+\item[(b)] Let \(t\) be time-constructible and superpolynomial. If every
+  language in \(\NTIME(t)\) Karp-reduces to gap-\(P(T^*)\) in polynomial
+  time, then \(\NTIME(t)\subseteq\Cthree\subseteq\mathrm{PSPACE}\), and hence
+  \(\mathrm{NP}\ne\mathrm{PSPACE}\). If moreover \(t(N)=2^{\log^aN}\) with
+  \(a>1\), then \(a\le3/2\), and every language that is decided in
+  nondeterministic time \(2^\ell\) on inputs of length \(\ell\) is decided in
+  deterministic space \(2^{O(\ell^{1/a})}\).
+\item[(c)] If gap-\(P(T^*)\) is PSPACE-hard under polynomial-time Karp
+  reductions, then PSPACE equals alternating polynomial time with
+  \(O(\log^{3/2}N)\) alternations, and \(\mathrm{PSPACE}\subseteq\mathrm{NQP}\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By \cref{prop:nqp-upper}(b), gap-\(P(T^*)\) lies in PSPACE, and so does
+\(P(T^*)\) if \(T^*\) is computable in polynomial time.
+
+(b) Compose the reduction with the language of \cref{prop:nqp-upper}(a);
+since \(\Cthree\) is closed under Karp reductions, \(\NTIME(t)\subseteq\Cthree\).
+By the hierarchy theorem, \(\mathrm{NP}\subsetneq\NTIME(t)\), so
+\(\mathrm{NP}\ne\mathrm{PSPACE}\). Also
+\(\Cthree\subseteq\NTIME(2^{\log^{3/2}N\,\log\log N})\), since
+\(c\log^{3/2}N\le\log^{3/2}N\log\log N\) for large \(N\), and the hierarchy
+theorem separates this class from \(\NTIME(2^{\log^aN})\) when \(a>3/2\); so
+\(a\le3/2\). For the last claim, let \(L_0\) be decided in nondeterministic
+time \(2^\ell\), and pad every input of length \(\ell\) to length
+\(M=\lceil2^{\ell^{1/a}}\rceil\). The padded language lies in
+\(\NTIME(2^{\log^aM})\subseteq\mathrm{PSPACE}\), so it is decided in space
+\(M^k\) for some \(k\). A machine for \(L_0\) simulates this one and keeps
+track of its position in the padding with a counter. It uses space
+\(O(M^k)=2^{O(\ell^{1/a})}\).
+
+(c) Both classes on the right are closed under polynomial-time Karp
+reductions and contain gap-\(P(T^*)\), by \cref{prop:nqp-upper}(c) and~(a).
+\end{proof}
+
+The reason for the barrier is simple: a run of a FLIP instance on \(n\)
+vertices is a computation with \(n\) bits of memory. A hardness proof along
+the lines of (b) would therefore compress nondeterministic computations of
+quasi-polynomial length, which may use quasi-polynomial memory, into
+polynomial memory. For \(a=1.4\), part~(b) would give that nondeterministic
+time \(2^\ell\) can be simulated in deterministic space
+\(2^{O(\ell^{0.72})}\), that is, time \(T\) in space
+\(2^{O((\log T)^{0.72})}=T^{o(1)}\). For comparison, even deterministic time
+\(T\) is only known to be simulable in space
+\(O(\sqrt{T\log T})\)~\cite{Williams2025}; this result is about
+deterministic multitape machines and does not apply to nondeterministic
+time, for which the standard simulation uses space \(O(T)\). The
+consequence is not known to be false, but proving it would be a major
+result of its own.
+
+\subsection{The right target class}\label{sec:nqp:target}
+
+By \cref{prop:nqp-barrier}, \(P(T^*)\) cannot be hard for a class that needs
+more than polynomial memory, unless that class collapses into PSPACE. The
+natural class for which it might be complete is \(\Cthree\). If
+gap-\(P(T^*)\) were \(\Cthree\)-hard under polynomial-time Karp reductions,
+then it would lie in NP if and only if \(\Cthree\subseteq\mathrm{NP}\). This
+is the best conditional statement one can hope for. We do not know whether
+gap-\(P(T^*)\) is \(\Cthree\)-hard. \Cref{sec:nqp:missing} reduces this
+question to the construction of one gadget.
+
+Under quasi-polynomial reductions, completeness is easy but says little.
+
+\begin{remark}\label{rem:nqp-complete}
+Gap-\(P(T^*)\) is NQP-complete under many-one reductions computable in
+quasi-polynomial time, and so is \(P(T^*)\) if \(T^*\) is computable in
+polynomial time. Membership is \cref{prop:nqp-upper}(a). For hardness, let a
+language be decided in nondeterministic time \(2^{\log^cN}\). The Cook--Levin
+reduction maps its inputs to 3-SAT formulas of size \(2^{O(\log^cN)}\), the
+textbook reduction maps these to Independent Set, and \cref{prop:P-Tstar}
+maps that to gap-\(P(T^*)\). Each step takes time polynomial in its output.
+Since NP is not closed under quasi-polynomial reductions, this is
+compatible with \(P(T^*)\in\mathrm{NP}\).
+\end{remark}
+
+\subsection{The forced counter}\label{sec:nqp:counter}
+
+For evidence against membership in NP we need a reduction from a
+coNP-complete problem: a long run must certify that some formula is
+unsatisfiable. Then, if a long run could be replaced by a short
+certificate, so could a refutation. We take the reductions of
+\cref{sec:P} as the template. There, a gadget \(B\) has a flag vertex \(v\),
+and the question is whether some run from a designated start flips
+\(v\); the lock and the amplifier turn this into a gap between run lengths.
+So we need a gadget whose flag can flip from its start only after the
+gadget has checked every assignment. The forced counter is a binary counter
+over the assignments that cannot skip a value, and that cannot advance past
+an assignment satisfying the formula.
+
+Two further requirements shape the gadget. It must control only the runs
+from its start, because garbage starts are handled by the lock and the
+amplifier. And it must have only \(O(L)\) vertices: the padding in
+\cref{sec:nqp:padding} produces graphs with \(2^{O(n_B^{2/3})}\) vertices
+from a gadget with \(n_B\) vertices, which is subexponential in \(L\) only if
+\(n_B=O(L^{3/2-\delta})\). The gadget of the Enforcing Theorem has at least
+quadratic size~\cite[pp.~57--60]{Tscheuschner2012}, so it cannot be used
+here.
+
+\paragraph{The idea.} We use the field instances of \cref{sec:P:plan}:
+integer couplings \(J\) and fields \(h\), where a vertex prefers the sign of
+its local field \(\phi_u\), is \emph{up} at \(+1\) and \emph{down} at \(-1\),
+and \cref{lem:fields} turns the instance into a Max-Cut instance. Level
+\(i\) of the counter stands for variable \(i\), and its \emph{digit switch}
+\(d_i\) holds the bit of that variable. A level works like a level of the
+amplifier of \cref{sec:P:amplifier}, with one more switch. When it starts,
+it pushes everything below it down, waits until everything below is down
+(the reset check), and then sets its own digit, which releases the part
+below. The difference is when a level may start: only when everything
+below it is up. That happens only for the lowest level whose bit is \(0\),
+when all lower bits are \(1\), and only after a \emph{pass vertex} has
+risen, which it can do only while some clause is falsified by the current
+bits. So the counter moves from an assignment to its successor only if the
+assignment falsifies a clause.
+
+\paragraph{The construction.} Let \(F\) be a CNF formula with variables
+\(1,\dots,r\) and clauses \(K_1,\dots,K_s\), and let \(|K_j|\) be the number
+of literals of \(K_j\). The \emph{length} of \(F\) is \(L=r+s+\sum_j|K_j|\),
+as in~\cite[footnote~2]{BrunnerEtAl2026SH}. We may assume that no clause
+contains a variable twice: drop repeated literals, and drop clauses that
+contain a variable together with its negation. (Empty clauses are allowed.)
+The field instance \(B_F\) has \(n_B=4r+s+2\) vertices:
+\begin{itemize}
+\item a \emph{clause vertex} \(\gamma_j\) for each clause \(K_j\), and the
+  pass vertex \(o\);
+\item for each \emph{level} \(i=1,\dots,r\), four switches: the \emph{arm
+  switch} \(e_i\), the \emph{drive switch} \(f_i\), the \emph{check switch}
+  \(k_i\) and the digit switch \(d_i\);
+\item the flag \(v\).
+\end{itemize}
+The start is the all-\((-1)\) state. The vertices \emph{below} level \(i\)
+are the clause vertices, \(o\), and the switches of levels \(1,\dots,i-1\).
+Let \(O_i\) be the set of these vertices other than the clause vertices,
+and let \(O\) be the set of \(o\) and all \(4r\) switches. For a state \(\sigma\)
+and a level \(i\) put
+\[
+  \chi_i=-\sigma(e_i)+2\sigma(f_i)+\sigma(k_i)-2\sigma(d_i),\qquad
+  \chi'_i=\sigma(f_i)+\sigma(k_i)-2\sigma(d_i).
+\]
+Both are even. Level \(i\) will add \(-\mu^i_u\chi_i\) to the local field of
+each \(u\in O_i\), and \(-\mu^i_u\chi'_i\) to that of each clause vertex
+\(u\), for positive weights \(\mu^i_u\). The level states that occur in the
+analysis are, in the order \((e_i,f_i,k_i,d_i)\):
+\[
+\begin{array}{l|ccccc}
+ & \zeta_0 & \zeta_1 & \zeta_2 & \zeta_3 & \zeta_4\\\hline
+(e_i,f_i,k_i,d_i) & ({-}{-}{-}{-}) & ({+}{-}{-}{-}) & ({+}{+}{-}{-})
+  & ({+}{+}{+}{-}) & ({+}{+}{+}{+})\\
+\chi_i & 0 & -2 & 2 & 4 & 0\\
+\chi'_i & 0 & 0 & 2 & 4 & 0
+\end{array}
+\]
+A level at rest is in \(\zeta_0\) (bit \(0\)) or \(\zeta_4\) (bit \(1\)), and
+then it has no effect on the vertices below. In \(\zeta_1\) it pushes the
+vertices of \(O_i\) up, and in \(\zeta_2\) and \(\zeta_3\) it pushes everything
+below down.
+
+The weights are defined in three steps; all weights not mentioned are
+\(0\).
+
+\emph{Step 1: clauses, pass vertex and flag.} For each clause \(K_j\), put
+\(J_{\gamma_jo}=1\) and \(h_{\gamma_j}=-2(|K_j|-1)\), and for each literal of
+\(K_j\), with variable \(i\), put \(J_{\gamma_jd_i}=-2\) if the literal is
+positive and \(+2\) if it is negative. Put \(h_o=s-1\). Then put \(J_{vu}=1\)
+and add \(1\) to \(h_u\) for every \(u\in O\), and put \(h_v=1-|O|\).
+
+\emph{Step 2: levels, for \(i=1,\dots,r\) in turn.} For each vertex \(u\)
+below level \(i\), let \(\omega_u\) be its total absolute weight so far, that
+is, \(|h_u|\) plus the sum of all \(|J_{uw}|\) defined in Step~1 and at levels
+\(1,\dots,i-1\), and put \(\mu^i_u=\omega_u+1\). This makes a level that
+pushes \(u\) outweigh everything built before it (rule (Dom) below). Add
+the following couplings
+between level \(i\) and the vertices below it:
+\[
+\begin{array}{l|cccc}
+ & e_i & f_i & k_i & d_i\\\hline
+u\in O_i & +\mu^i_u & -2\mu^i_u & -\mu^i_u & +2\mu^i_u\\
+u=\gamma_j & 0 & -\mu^i_u & -\mu^i_u & +2\mu^i_u
+\end{array}
+\]
+For a clause vertex, the coupling \(+2\mu^i_{\gamma_j}\) to \(d_i\) is added
+to the coupling of Step~1. Let
+\[
+  H^O=\sum_{u\in O_i}\mu^i_u,\qquad
+  H^\Gamma=\sum_{j=1}^s\mu^i_{\gamma_j},\qquad
+  H=H^O+H^\Gamma,\qquad \Xi=2H^O+H^\Gamma,
+\]
+and let \(\occ_i\) be the number of clauses that contain variable \(i\).
+
+\emph{Step 3: inside level \(i\).} Put
+\[
+  J_{e_if_i}=J_{f_ik_i}=\Xi+1,\qquad J_{k_id_i}=\Xi+H+1+2\occ_i,
+\]
+and add \(\Xi+2-H^O\) to \(h_{e_i}\), \(\Xi+1\) to \(h_{f_i}\), and
+\(2\occ_i+1\) to \(h_{k_i}\). The field of \(d_i\) gets nothing here. These
+values make the switches follow the rules (E), (F), (K) and (D) of
+\cref{lem:fc-rules} below.
+
+\begin{lemma}\label{lem:fc-size}
+The weights of \(B_F\) are integers of absolute value at most
+\(30^r(20L+5)\). So they have \(O(r+\log L)\) bits, and \(B_F\) is computed in
+time polynomial in \(L\).
+\end{lemma}
+
+\begin{proof}
+Let \(W_i\) be the sum of \(\omega_u\) over all vertices \(u\) after level \(i\)
+is built, so that every weight is at most \(W_r\), and put
+\(Z_i=W_i+n_B+s+1\). After Step~1, counting each coupling at both ends,
+\(W_0\le6\sum_j|K_j|+5s+16r+2\le16L+2\), so \(Z_0\le20L+5\). We show
+\(Z_i\le30Z_{i-1}\). Fix a level \(i\) and write \(W=W_{i-1}\). Then
+\(H=\sum_u\mu^i_u\le W+n_B\), where the sum is over the vertices below level
+\(i\). Step~2 adds at most \(6\mu^i_u\) of absolute weight at each such \(u\),
+so it raises \(W\) by at most \(12H\). Step~3 adds three couplings of total
+weight at most \(7H+3+2s\), since \(\Xi\le2H\) and \(\occ_i\le s\), and fields
+of total absolute value at most \((H+2)+(2H+1)+(2s+1)\), since
+\(\Xi-H^O=H\). So \(W_i\le W+12H+2(7H+3+2s)+3H+2s+4\le30W+29n_B+6s+10\), and
+hence \(Z_i\le30Z_{i-1}\).
+\end{proof}
+
+\paragraph{Local rules.} We now show that the weights realize simple rules,
+one for each kind of vertex. Recall that \(u\) \emph{prefers} the sign of its
+local field \(\phi_u\), and that a flip is improving if and only if it moves
+a vertex to the side it prefers. A level \(l\) \emph{pushes} a vertex \(u\)
+below it if its contribution to \(\phi_u\) is not \(0\), that is, if
+\(\chi_l\ne0\) for \(u\in O_l\) and \(\chi'_l\ne0\) for a clause vertex. A
+vertex is \emph{unpushed} if no level pushes it. A clause \(K_j\) is
+\emph{falsified by the digits} if \(d_i\) is down for every positive literal
+of \(K_j\) with variable \(i\), and up for every negative one.
+
+\begin{lemma}[local rules]\label{lem:fc-rules}
+In every state of \(B_F\) in which \(v\) is down, no local field is \(0\),
+and the following hold.
+\begin{enumerate}
+\item[(Dom)] If some level pushes \(u\), let \(l\) be the highest one. Then
+  \(u\) prefers \(-1\) if the push of level \(l\) (that is, \(\chi_l\), or
+  \(\chi'_l\) for a clause vertex) is positive, and \(+1\) if it is
+  negative.
+\item[(C)] An unpushed \(\gamma_j\) prefers \(+1\) if and only if \(K_j\) is
+  falsified by the digits.
+\item[(O)] An unpushed \(o\) prefers \(+1\) if and only if some clause vertex
+  is up.
+\item[(E)] An unpushed \(e_i\) prefers \(+1\) if and only if \(f_i\) is up or
+  all vertices of \(O_i\) are up.
+\item[(F)] An unpushed \(f_i\) prefers \(+1\) if and only if \(e_i\) or \(k_i\)
+  is up.
+\item[(K)] An unpushed \(k_i\) prefers \(+1\) if \(d_i\) is up, and \(-1\) if
+  \(d_i\) and \(f_i\) are down. If \(d_i\) is down and \(f_i\) is up, it
+  prefers \(+1\) if and only if all vertices below level \(i\) are down.
+\item[(D)] An unpushed \(d_i\) prefers \(+1\) if and only if \(k_i\) is up.
+\item[(V)] The flag \(v\) prefers \(+1\) if and only if \(o\) and all switches
+  are up.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since \(v\) is down, its coupling to each \(u\in O\) contributes \(-1\) to
+\(\phi_u\), which cancels the \(1\) added to \(h_u\) in Step~1. So we can ignore
+\(v\) in the fields of all other vertices. Also
+\(\phi_v=1-|O|+\sum_{u\in O}\sigma(u)\), which is \(1\) if all of \(O\) is up and
+at most \(-1\) otherwise. This gives (V).
+
+(Dom) The levels above \(l\) contribute \(0\) to \(\phi_u\). Level \(l\)
+contributes \(-\mu^l_u\chi\) with \(|\chi|\ge2\), because \(\chi_l\) and
+\(\chi'_l\) are even. All other terms of \(\phi_u\) come from weights that
+were present at \(u\) when level \(l\) was built: Step~1 defines the
+couplings between clause vertices and all digit switches, and the
+couplings to the higher levels contribute \(0\). So their absolute sum is
+at most \(\omega_u<\mu^l_u\), and the sign of \(\phi_u\) is that of
+\(-\chi\).
+
+For the remaining rules \(u\) is unpushed, so all levels above \(u\)
+contribute \(0\) to \(\phi_u\).
+
+(C) We have \(\phi_{\gamma_j}=2\bigl(\sum t-(|K_j|-1)\bigr)+\sigma(o)\), where the
+sum is over the literals of \(K_j\), and \(t=+1\) if the literal is false
+under the digits and \(t=-1\) otherwise. If all literals are false, this is
+\(2+\sigma(o)>0\). Otherwise it is at most \(-2+\sigma(o)<0\).
+
+(O) We have \(\phi_o=\sum_j\sigma(\gamma_j)+s-1\), which is \(2\) times the
+number of up clause vertices, minus \(1\).
+
+For the switches of level \(i\), write \(\Sigma_e,\Sigma_f,\Sigma_k,\Sigma_d\) for
+the contributions of the vertices below level \(i\) to their local fields
+through the couplings of Step~2. Then \(|\Sigma_e|\le H^O\), with
+\(\Sigma_e=H^O\) if all of \(O_i\) is up and \(\Sigma_e\le H^O-2\) otherwise.
+Also \(|\Sigma_f|\le\Xi\), and \(|\Sigma_d|\le2H\). Finally \(|\Sigma_k|\le H\), with
+\(\Sigma_k=H\) if all vertices below level \(i\) are down and \(\Sigma_k\le H-2\)
+otherwise.
+
+(E) \(\phi_{e_i}=\Sigma_e-H^O+1+(\Xi+1)(\sigma(f_i)+1)\). If \(f_i\) is down, this
+is \(1\) or at most \(-1\), according to whether all of \(O_i\) is up. If
+\(f_i\) is up, it is at least \(-2H^O+1+2\Xi+2>0\).
+
+(F) \(\phi_{f_i}=\Sigma_f+(\Xi+1)(\sigma(e_i)+\sigma(k_i)+1)\). The bracket is
+\(-1\) if \(e_i\) and \(k_i\) are down, and at least \(1\) otherwise, while
+\(|\Sigma_f|\le\Xi\).
+
+(K) \(\phi_{k_i}=\Sigma_k-H+1+(\Xi+1)(\sigma(f_i)-1)+(\Xi+H+1+2\occ_i)(\sigma(d_i)+1)\).
+If \(d_i\) is down and \(f_i\) is up, this is \(\Sigma_k-H+1\), which is \(1\) or
+at most \(-1\). If \(d_i\) and \(f_i\) are both down, it is at most
+\(1-2(\Xi+1)<0\). If \(d_i\) is up, it is at least
+\(-2H+1-2(\Xi+1)+2(\Xi+H+1+2\occ_i)>0\).
+
+(D) \(\phi_{d_i}=\Sigma_d+(\Xi+H+1+2\occ_i)\sigma(k_i)+\lambda\), where \(\lambda\) is
+the contribution of the clause vertices through the couplings of Step~1,
+so \(|\lambda|\le2\occ_i\). Since \(\Xi\ge H\), the middle term outweighs the
+others: \(\Xi+H+1+2\occ_i\ge2H+1+2\occ_i>|\Sigma_d|+|\lambda|\).
+\end{proof}
+
+\paragraph{Correctness.} We read an assignment \(a\in\{0,1\}^r\) as a binary
+number with least significant bit \(a_1\), and write \(a+1\) for its
+successor. Let \(\Fals(a)\) be the set of clauses falsified by \(a\).
+
+\begin{proposition}[forced counter]\label{prop:fc}
+Some run of \(B_F\) from the all-\((-1)\) state flips \(v\) if and only if \(F\)
+is unsatisfiable.
+\end{proposition}
+
+\begin{proof}
+We describe a set of states that contains the start and is closed under
+every improving flip except flips of \(v\). In all of them \(v\) is down, so
+\cref{lem:fc-rules} applies. Let \(U\) be the set of clause vertices that are
+up. For \(a\in\{0,1\}^r\) with \(a\ne1^r\), let \(i(a)\) be the lowest level
+with \(a_i=0\). We call a state
+\begin{itemize}
+\item \emph{idle at \(a\)} if level \(i\) is in \(\zeta_4\) when \(a_i=1\) and in
+  \(\zeta_0\) when \(a_i=0\), \(U\subseteq\Fals(a)\), and \(o\) is up only if
+  \(U\ne\emptyset\);
+\item \emph{armed at \(a\)} if \(a\ne1^r\), level \(i=i(a)\) is in \(\zeta_1\),
+  every other level is as in an idle state at \(a\),
+  \(\emptyset\ne U\subseteq\Fals(a)\), and \(o\) is up;
+\item \emph{pulling at \(a\)} if \(a\ne1^r\), level \(i=i(a)\) is in \(\zeta_2\),
+  the levels above \(i\) are as in an idle state at \(a\), and the vertices
+  below level \(i\) are in any state;
+\item \emph{released at \(a\)} if \(a\ne1^r\), level \(i=i(a)\) is in \(\zeta_3\),
+  the levels above \(i\) are as in an idle state at \(a\), and all vertices
+  below level \(i\) are down.
+\end{itemize}
+The start is idle at \(0^r\). We go through the improving flips from each
+kind of state.
+
+\emph{Idle at \(a\).} Every \(\chi_l\) and \(\chi'_l\) is \(0\), so every vertex
+is unpushed, and the digits are \(a\). By (C), a clause vertex can rise if
+and only if its clause is in \(\Fals(a)\), and no clause vertex in \(U\) can
+fall. By (O), \(o\) can rise if and only if \(U\ne\emptyset\), and it cannot
+fall. These flips lead to idle states at \(a\). A level in \(\zeta_4\) has no
+improving flip, by (E), (F), (K) and (D). In a level \(l\) in \(\zeta_0\), the
+switches \(f_l,k_l,d_l\) cannot rise, and \(e_l\) can rise if and only if all
+of \(O_l\) is up, that is, if \(o\) is up and all levels below \(l\) are in
+\(\zeta_4\). This holds only for \(l=i(a)\), and only if \(o\) is up, and then
+\(U\ne\emptyset\); the flip leads to an armed state at \(a\). By (V), \(v\) can
+flip if and only if \(a=1^r\) and \(o\) is up.
+
+\emph{Armed at \(a\).} Level \(i\) has \(\chi_i=-2\) and \(\chi'_i=0\), and all
+other levels have \(\chi=\chi'=0\). So the vertices of \(O_i\) are pushed by
+level \(i\) only, and by (Dom) they prefer \(+1\). They are all up, so none of
+them moves. The clause vertices are unpushed and behave as in an idle
+state. At level \(i\), \(e_i\) stays up by (E), because all of \(O_i\) is up;
+\(f_i\) can rise by (F), which leads to a pulling state; \(k_i\) and \(d_i\)
+cannot rise. A level \(l>i\) is unpushed. If it is in \(\zeta_4\), it has no
+improving flip. If it is in \(\zeta_0\), then \(e_l\) cannot rise, because
+\(f_i\in O_l\) is down. The flag cannot flip.
+
+\emph{Pulling at \(a\).} Level \(i\) has \(\chi_i=\chi'_i=2\), and the levels
+above \(i\) have \(\chi=\chi'=0\). So for every vertex below level \(i\), the
+highest level that pushes it is \(i\), whatever the levels in between do. By
+(Dom) all these vertices prefer \(-1\): they can only fall, and the state
+stays pulling. At level \(i\), \(e_i\) and \(f_i\) stay up by (E) and (F), and
+\(d_i\) cannot rise. By (K), \(k_i\) can rise if and only if all vertices
+below level \(i\) are down, and this flip leads to a released state. The
+levels above \(i\) have no improving flip, as before, because \(k_i\) is down.
+The flag cannot flip.
+
+\emph{Released at \(a\).} Now \(\chi_i=\chi'_i=4\). The vertices below level
+\(i\) are down and prefer \(-1\). At level \(i\), \(e_i\) and \(f_i\) stay up,
+\(k_i\) stays up by (K), and \(d_i\) can rise by (D). After this flip, level
+\(i\) is in \(\zeta_4\), the levels below it are in \(\zeta_0\), the levels
+above are unchanged, and all clause vertices and \(o\) are down. Since
+\(a_l=1\) for \(l<i\) and \(a_i=0\), this is an idle state at \(a+1\), with
+\(U=\emptyset\). The levels above \(i\) have no improving flip, because \(d_i\)
+is down, and the flag cannot flip.
+
+So every state that is reachable from the start without a flip of \(v\) is
+of one of the four kinds. The assignment \(a\) changes only in the last step,
+from \(a\) to \(a+1\). That step comes after an armed state at \(a\), which
+requires \(\Fals(a)\ne\emptyset\), and the counter cannot wrap around, because
+armed states have \(a\ne1^r\). The flag can flip only in an idle state at
+\(1^r\) with \(o\) up, which requires \(\Fals(1^r)\ne\emptyset\). Hence, if \(v\)
+flips in some run, the run has passed through all assignments
+\(0^r,\dots,1^r\) in order, and every one of them falsifies a clause: \(F\) is
+unsatisfiable.
+
+For the other direction, let \(F\) be unsatisfiable. In an idle state at \(a\)
+with \(U=\emptyset\), raise one clause vertex of \(\Fals(a)\) and then \(o\). If
+\(a=1^r\), flip \(v\). Otherwise raise \(e_i\) and \(f_i\) for \(i=i(a)\), let every
+vertex below level \(i\) that is up fall, raise \(k_i\) and \(d_i\), and continue
+from the idle state at \(a+1\). By the case analysis above, all these flips
+are improving.
+\end{proof}
+
+The run that reaches the flag has about \(2^r\) flips, but its length does
+not matter: the long run will come from the counter of the lock. Note also
+why no clause vertex can be up for an assignment that does not falsify its
+clause. Clause vertices can rise only while every level has \(\chi'=0\), and
+then \(d_i\) is the bit \(a_i\); and after every step from \(a\) to \(a+1\), all
+of them are down.
+
+\subsection{Padding to the threshold}\label{sec:nqp:padding}
+
+The forced counter controls only the runs from its start. To turn its flag
+into a gap at \(T^*\), we use the lock and the amplifier of \cref{sec:P}, as
+\cref{app:Tstar} does for the Independent Set gadget, and choose the number
+of vertices so that \(T^*\) lands at the right place. This works for an
+arbitrary base gadget, and we state it in that generality because
+\cref{sec:nqp:missing} uses it again. The price of generality is that the
+runs of the gadget from garbage starts are bounded only by the trivial
+bound \(2^{n_B+1}\), and so the output needs about
+\(2^{O(n_B^{2/3})}\) vertices.
+
+\paragraph{Setting.} Let \(B=(J,h)\) be a field instance with integer weights
+on a vertex set \(V_B\) of \(n_B\) vertices, and let \(v\in V_B\). We say that
+\emph{the flag of \(B\) is reachable} if some run of \(B\) from the
+all-\((-1)\) state flips \(v\). (A gauge change turns any designated start
+into the all-\((-1)\) state.) Let \(B'\) be the field instance on
+\(V_B\cup\{g^*\}\) with couplings \(3J\), fields \(3h\), one more coupling
+\(J_{g^*v}=+1\), and \(h_{g^*}=0\). So in \(B'\) the new vertex \(g^*\) copies
+\(v\), and pushes back on \(v\) with a weight too small to overturn a nonzero
+preference of \(v\). The lock \(S\) is built from \(B\) exactly as in
+\cref{sec:P:lock}: take \(B'\) and the counter \(D=D_{N'}\) in field form, and
+add, with \(\lambda_j=1+{}\)(total absolute weight of \(j\) in \(D\)),
+\[
+  h_j=-\lambda_j,\qquad J_{g^*j}=+\lambda_j\quad(j\in D),\qquad
+  h_{g^*}=\sum_{j\in D}\lambda_j .
+\]
+As in \cref{sec:P:lock}, the local fields are
+\(\phi_j=\phi^D_j+\lambda_j(\sigma(g^*)-1)\) for \(j\in D\),
+\(\phi_{g^*}=\sum_{j\in D}\lambda_j(\sigma(j)+1)+\sigma(v)\), and
+\(\phi_v=3\phi^B_v+\sigma(g^*)\); the other vertices of \(B\) see only \(3B\). Let
+\(t\) be the all-\((-1)\) state of \(S\).
+
+The next lemma is the analogue of \cref{lem:lock}, with the role of the
+count \(2^{n_B}\) of states of \(B\) taken by \(\Lambda(B')\); the
+coefficients change slightly. Parts (a) and (b) give the gap for runs from
+\(t\), and part~(c) bounds the runs from all starts. For \(B\) of \cref{lem:enforcing}, and with
+the trivial bound \(\Lambda(B')<2^{n_B+1}\), part~(c) gives a bound of
+\(8\cdot2^{n_B}+2\Lambda(D)+|D|+1\), slightly weaker than \cref{lem:lock}(c).
+
+\begin{lemma}[general lock]\label{lem:glock}
+Let \(\ell=\Lambda(B')\).
+\begin{enumerate}
+\item[(a)] If the flag of \(B\) is not reachable, then \(L_t(S)\le\ell\).
+\item[(b)] If the flag of \(B\) is reachable, then \(L_t(S)\ge2^{N'+1}\).
+\item[(c)] \(\Lambda(S)\le4\ell+2\Lambda(D)+|D|+1\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Start at \(t\). While \(v\) and \(g^*\) are down, the counter is locked at
+rest and \(\phi_{g^*}=-1\). The field of \(v\) is \(3\phi^B_v-1\), which is
+positive only if \(\phi^B_v\ge1\), because the weights are integers. So, on
+\(B\), the run is a run of \(B\) from the all-\((-1)\) state, and \(v\) never
+flips in it; then nothing outside \(B\) moves either. A run of \(B\) in which
+\(v\) does not flip is also a run of \(B'\) with \(g^*\) held down, so it has at
+most \(\ell\) flips.
+
+(b) Follow a run of \(B\) from the all-\((-1)\) state up to and including
+its first flip of \(v\). In \(S\) this flip has field \(3\phi^B_v-1>0\). Now
+\(\phi_{g^*}=+1\), so \(g^*\) can rise. The counter is then free and at its
+start, and by \cref{lem:counter} it has a run of \(2^{N'+1}-2\) flips.
+Together with the flips of \(v\) and \(g^*\), this gives at least \(2^{N'+1}\)
+flips.
+
+(c) Fix a run. We split it as in the proof of \cref{lem:lock}(c). Let
+\(T_1\) be the first time at which the counter is at rest, and \(T_2>T_1\) the
+first later time at which it leaves rest; either may not exist. Before
+\(T_1\), \(g^*\) prefers \(+1\), so it flips at most once. While \(g^*\) is fixed,
+the flips of vertices of \(B\) form a run of \(B'\) with \(g^*\) fixed, so
+there are at most \(\ell\) of them in each of the two segments; the counter
+makes at most \(|D|\) flips while it is locked and at most \(\Lambda(D)\) while
+it is free. On \([T_1,T_2)\) the counter does not move and
+\(\phi_{g^*}=\sigma(v)\), so the vertices of \(B\) together with \(g^*\) run
+exactly as \(B'\): at most \(\ell\) flips. After \(T_2\) the counter runs freely,
+its own potential strictly increases, and it never returns to rest. So
+\(g^*\) stays up, the vertices of \(B\) make at most \(\ell\) flips, and the
+counter makes at most \(\Lambda(D)\). So there are at most
+\(2\ell+1+|D|+\Lambda(D)\) flips before \(T_1\), at most \(\ell\) on
+\([T_1,T_2)\), and at most \(\ell+\Lambda(D)\) after \(T_2\), which sum to
+\(4\ell+2\Lambda(D)+|D|+1\).
+\end{proof}
+
+The output is built as in \cref{app:Tstar}: the amplifier with \(10\)
+levels, field removal, padding with isolated vertices and zero-weight edges
+to a complete graph on \(n\) vertices, and scaling. With \(m=\binom n2\),
+\(T^*\) is then a function of \(n\) alone. Let \(N'(n)\) be the counter length
+chosen in step~1 of \cref{sec:Tstar:reduction}: the least \(N'\ge1\) with
+\(2^{N'+11}\ge1.02\,\tilde X(n)\), where \(\tilde X(n)\in[X(n),1.01\,X(n)]\) is
+the computable approximation of \(X(n)=5n^2(n-1)K_n\).
+
+\begin{proposition}[from a reachable flag to a gap at \(T^*\)]\label{prop:flag}
+There is an algorithm that takes \(B\), \(v\) and an integer \(n\), runs in time
+polynomial in \(n\) and in the bit size of \(B\), and outputs a weighted
+complete graph \((G,w)\) on \(n\) vertices with rational weights in \([-1,1]\),
+with the following property. Let \(m=\binom n2\) and suppose that
+\[
+  n\ge2^{15},\qquad n\ge n_B+4N'(n)+33,\qquad
+  \Lambda(B')\le T^*(n,m)/2^{15}.
+\]
+If the flag of \(B\) is reachable, then \(\Lambda(G,w)\ge T^*(n,m)\). If it is
+not, then \(\Lambda(G,w)<T^*(n,m)/4\).
+\end{proposition}
+
+\begin{proof}
+Let \(N'=N'(n)\) and \(Y=2^{N'+11}\). By \cref{sec:Tstar:correct}, which uses
+only \(n\ge2^{15}\) and \(m=\binom n2\), we have \(T^*\le Y<2.0604\,T^*\). Build
+the lock \(S\) with the counter \(D_{N'}\), the amplifier \(A=A_{10}(S)\) of
+\cref{lem:amplifier}, and the Max-Cut instance of \cref{lem:fields}. This core
+has \(|S|+30+2=n_B+4N'+33\le n\) vertices. Pad it with isolated vertices and
+zero-weight edges to a complete graph on \(n\) vertices and divide all
+weights by the largest absolute weight. As shown in
+\cref{sec:Tstar:reduction}, this changes no run. The weights of \(S\) are
+those of \(3B\), the counter weights of \(O(N')\) bits (\cref{lem:counter}),
+and the \(\lambda_j\); the amplifier and field removal add a polynomial
+number of bits. So the algorithm runs in time polynomial in \(n\) and the
+bit size of \(B\).
+
+\emph{Reachable flag.} By \cref{lem:glock}(b), \cref{lem:amplifier} and
+\cref{lem:fields},
+\(\Lambda(G,w)\ge\Lambda(A)\ge2^{10}L_t(S)\ge2^{N'+11}=Y\ge T^*\).
+
+\emph{Unreachable flag.} Write \(\ell=\Lambda(B')\). By \cref{lem:glock}(a)
+and~(c) and \cref{lem:counter}, \(L_t(S)\le\ell\) and
+\(\Lambda(S)\le4\ell+20\cdot2^{N'}+4N'+1\). With \(|S|=n_B+1+4N'\),
+\cref{lem:amplifier} gives
+\[
+  \Lambda(A)\le7^{10}(|S|+1)+2^{10}(\ell+|S|)+4\ell+20\cdot2^{N'}+4N'+1,
+\]
+and \cref{lem:fields} gives \(\Lambda(G,w)\le2\Lambda(A)+1\). We bound three
+groups of terms of \(2\Lambda(A)+1\) in turn, each with the factor \(2\)
+included. First, the counter term is
+\(2\cdot20\cdot2^{N'}=40\,Y/2^{11}<0.0403\,T^*\). Second, the terms in \(\ell\) sum to
+\(2(2^{10}+4)\ell\le2056\,T^*/2^{15}<0.0628\,T^*\). Third, \(|S|+1\le n\) and
+\(8N'+3<2n\), so the remaining terms are at most
+\((2\cdot7^{10}+2^{11}+2)n<5.7\cdot10^8\,n\). Since \(T^*>X(n)\ge5n^2(n-1)\) and
+\(n\ge2^{15}\), this is less than \(0.107\,T^*\). Together,
+\(\Lambda(G,w)<0.211\,T^*<T^*/4\).
+\end{proof}
+
+\subsection{The main theorem}\label{sec:nqp:main}
+
+We now combine the forced counter with \cref{prop:flag}. The forced counter
+has \(n_B=O(L)\) vertices, and its runs from garbage starts are bounded by
+\(2^{n_B+1}\). So \(T^*\) must exceed \(2^{n_B+16}\), which happens once
+\(C\log^{3/2}n\gtrsim n_B\log2\), that is, for \(n=2^{O(L^{2/3})}\).
+
+\begin{theorem}[proved on paper; not formalized]\label{thm:nqp}
+Let \(C\) and \(\varphi\) be rational. There is a map, computable in time
+\(2^{O(L^{2/3})}\), that sends a CNF formula \(F\) of length \(L\) to a weighted
+complete graph \((G,w)\) on \(n=2^{O(L^{2/3})}\) vertices with rational weights
+in \([-1,1]\), such that
+\begin{itemize}
+\item if \(F\) is unsatisfiable, then \(\Lambda(G,w)\ge T^*\bigl(n,\binom n2\bigr)\);
+\item if \(F\) is satisfiable, then \(\Lambda(G,w)<T^*\bigl(n,\binom n2\bigr)/4\).
+\end{itemize}
+The constants in the \(O(\cdot)\) depend only on \(C\) and \(\varphi\).
+\end{theorem}
+
+\begin{proof}
+Build \(B_F\) with its flag \(v\); it has \(n_B=4r+s+2\le4L+2\) vertices. Let
+\(n\) be the least integer with
+\[
+  n\ge2^{15},\qquad n\ge n_B+4N'(n)+33,\qquad
+  \tilde X(n)\ge1.01\cdot2^{n_B+16},
+\]
+found by trying \(n=2^{15},2^{15}+1,\dots\) in turn. Apply \cref{prop:flag} to
+\((B_F,v,n)\). Its first two conditions hold by the choice of \(n\). For the
+third, \(B'_F\) has \(n_B+1\) vertices and no state repeats in a run, so
+\(\Lambda(B'_F)<2^{n_B+1}\le X(n)/2^{15}<T^*/2^{15}\), where we used
+\(X(n)\ge\tilde X(n)/1.01\). By \cref{prop:fc}, the flag of \(B_F\) is
+reachable if and only if \(F\) is unsatisfiable, so the output has the two
+properties.
+
+\emph{Size.} We show that every
+\[
+  n\ge n_\star=\max\Bigl(2^{15},\ n_1,\ 2n_B+66,\
+  \exp\bigl(((n_B+17)\log2/C)^{2/3}\bigr)\Bigr)
+\]
+satisfies the three conditions, where \(n_1=n_1(C,\varphi)\) is the constant of
+\cref{sec:Tstar:size} with \(4N'(n)+33\le n/2\) for all \(n\ge n_1\). The
+second condition holds because \(n\ge2n_B+66\). For the third, \(n\ge
+\exp(((n_B+17)\log2/C)^{2/3})\) means \(C\log^{3/2}n\ge(n_B+17)\log2\), so
+\(\tilde X(n)\ge X(n)\ge K_n\ge n^{C\sqrt{\log n}}\ge2^{n_B+17}\). Hence the
+search stops at some \(n\le n_\star\). Since \(n_B\le4L+2\), we get
+\(\log n=O(L^{2/3})\), so \(n=2^{O(L^{2/3})}\) and \(\log^{3/2}n=O(L)\).
+
+\emph{Running time.} Building \(B_F\) takes time polynomial in \(L\), and its
+weights have \(O(L)\) bits (\cref{lem:fc-size}). The search tries at most \(n\)
+values, each in time polynomial in \(\log n\) (\cref{sec:Tstar:size}). By
+\cref{prop:flag}, the rest takes time polynomial in \(n\) and \(L\). In total
+this is \(2^{O(L^{2/3})}\).
+\end{proof}
+
+All weights of the output have \(O(L+\log^{3/2}n)=O(L)\) bits before
+scaling, because the counter weights and the \(\lambda_j\) have
+\(O(N')=O(\log^{3/2}n)\) bits. So its input length is polynomial in \(n\). Since \(F\) may have clauses of any
+width, the theorem applies to CNF-UNSAT measured in the length \(L\), and in
+particular to 3-UNSAT, where \(L\) is linear in the number of variables plus
+the number of clauses.
+
+\paragraph{Another route.} One could instead apply the map in the proof of
+\cref{thm:P-pspace} to \((B_F,v)\). This gives an instance on \(5n_B+193\)
+vertices with threshold \(T=2^{n_B+50}\), which one then pads until
+\(T/4<T^*\le T\). That route has two drawbacks. Its no-case needs the bound
+\(\Lambda<T/16\) from the arithmetic in the proof of \cref{thm:P-pspace},
+which is proved on paper but not formalized; the Lean version gives only
+\(T/4\), which is not enough here. And it needs two further constants
+depending on \(C\) and \(\varphi\), which are computable but which we have not
+computed. The route through \cref{prop:flag} avoids both.
+
+\paragraph{What follows without assumptions.} With an input length \(N\) that
+is polynomial in \(n\), and \(\log n=O(L^{2/3})\), the map of \cref{thm:nqp}
+turns algorithms for gap-\(P(T^*)\) into refutations of unsatisfiable
+formulas.
+
+\begin{corollary}[unconditional]\label{cor:nqp}
+\leavevmode
+\begin{enumerate}
+\item[(a)] If \(P(T^*)\in\mathrm{NP}\), then 3-UNSAT and CNF-UNSAT on formulas
+  of length \(L\) lie in \(\NTIME(2^{O(L^{2/3})})\). More generally, if
+  gap-\(P(T^*)\) lies in \(\NTIME(N^{c_1})\) for a constant \(c_1\), then
+  CNF-UNSAT lies in \(\NTIME(2^{O(c_1L^{2/3})})\).
+\item[(b)] Let \(0<\eta\le1/2\). If gap-\(P(T^*)\) lies in
+  \(\NTIME(2^{(\log N)^{3/2-\eta}})\), then CNF-UNSAT lies in
+  \(\NTIME(2^{O(L^{1-2\eta/3})})\).
+\item[(c)] If gap-\(P(T^*)\) is coNP-hard under polynomial-time Karp
+  reductions, then \(\mathrm{coNP}\subseteq\NTIME(2^{O(\log^{3/2}N)})
+  \subseteq\mathrm{NQP}\).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a), (b) Compose the map of \cref{thm:nqp} with the algorithm. The map takes
+time \(2^{O(L^{2/3})}\), and \(\log N=O(\log n)=O(L^{2/3})\). So \(N^{c_1}\) is
+\(2^{O(c_1L^{2/3})}\), and \((\log N)^{3/2-\eta}\) is
+\(O(L^{(2/3)(3/2-\eta)})=O(L^{1-2\eta/3})\); since \(\eta\le1/2\), the time of
+the map is within this bound. (c) Compose the Karp reduction
+with the algorithm of \cref{prop:nqp-upper}(a). An instance of size \(N\)
+maps to a graph on \(N^{O(1)}\) vertices, and
+\(\log^{3/2}(N^{O(1)})=O(\log^{3/2}N)\).
+\end{proof}
+
+Part~(a) still has content today. The recently reported algorithms
+count the satisfying assignments of \(k\)-CNF formulas on \(n\) variables in
+time \(2^{O(n\log\log n/\sqrt{\log n})}\) for every fixed
+\(k\)~\cite[p.~2]{BrunnerEtAl2026SH}, far above \(2^{O(L^{2/3})}\).
+
+\subsection{Consequences}\label{sec:nqp:consequences}
+
+\Cref{cor:nqp} is our main result about the question; the conditional
+statements in this subsection are only as good as the hypothesis they
+assume. To turn \cref{cor:nqp} into non-membership we need a hypothesis
+about nondeterministic refutations of unsatisfiable formulas, and the
+classical hypotheses in the number \(n\) of variables are no longer
+available. The reported algorithms above are deterministic
+\cite[pp.~2--3]{BrunnerEtAl2026SH}, so they also decide unsatisfiability,
+and for every fixed \(k\) their running time is below \(2^{n/2}\) for large
+\(n\). So they refute the Exponential Time Hypothesis, as Brunner et al.\
+report~\cite{BrunnerEtAl2026SH}, and with it the Strong Exponential Time
+Hypothesis. They refute the nondeterministic versions of Carmosino et
+al.~\cite[Thm~1]{CarmosinoEtAl2016} as well: NETH, which says that 3-UNSAT
+on \(n\) variables is not in \(\NTIME(2^{\delta n})\) for some \(\delta>0\),
+and NSETH, which says that for every \(\varepsilon'>0\) there is a \(k\) such
+that \(k\)-TAUT is not in \(\NTIME(2^{(1-\varepsilon')n})\). What remains are
+hypotheses in the length \(L\), such as the Satisfiability Hypothesis (SH) of
+Brunner et al., which says that CNF-SAT has no \(O(2^{L^{1-\delta}})\)-time
+algorithm for any \(\delta>0\) (\cref{sec:P:Tstar}). The reported algorithms do
+not contradict it: on formulas of length \(L=\Theta(n)\) their running time
+is much larger than \(2^{L^{1-\delta}}\).
+
+\paragraph{The hypothesis.} The \emph{nondeterministic Satisfiability
+Hypothesis} (NSH) says: for every \(\delta>0\), CNF-UNSAT on formulas of
+length \(L\) is not in \(\NTIME(2^{L^{1-\delta}})\). This is our own
+hypothesis. We did not find it in the literature, and we know of no work
+that tests it, so its plausibility is untested. Two relations hold.
+\begin{itemize}
+\item \emph{NSH implies SH.} A deterministic algorithm for CNF-SAT decides
+  CNF-UNSAT in the same time.
+\item \emph{NSH implies \(\mathrm{NP}\ne\mathrm{coNP}\),} since CNF-UNSAT is
+  coNP-complete. So NSH is a genuine assumption, and it is consistent with
+  \cref{prop:nqp-barrier}: \(\mathrm{NP}=\mathrm{PSPACE}\) would refute it.
+\end{itemize}
+Nondeterministic and Merlin--Arthur algorithms for unsatisfiability are an
+active area~\cite{CarmosinoEtAl2016,Williams2016MA}. Williams gives
+Merlin--Arthur proof systems that count the satisfying assignments of a
+CNF formula on \(n\) variables in time
+\(2^{n/2}n^{O(1)}\)~\cite{Williams2016MA}, which refutes the Merlin--Arthur
+version of the strong hypothesis. This does not bear on NSH directly: the
+proof systems are randomized, and their running time is exponential in
+\(n\). We know of no result that refutes NSH.
+
+For \(P(T^*)\notin\mathrm{NP}\) alone, a much weaker hypothesis suffices,
+which we call \(H_{2/3}\): CNF-UNSAT on formulas of length \(L\) is not in
+\(\NTIME(2^{O(L^{2/3})})\). NSH implies \(H_{2/3}\).
+
+\begin{corollary}[conditional]\label{cor:nqp-nsh}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Assume \(H_{2/3}\). Then gap-\(P(T^*)\) is not in NP; in particular
+  \(P(T^*)\notin\mathrm{NP}\).
+\item[(b)] Assume NSH. Then for every \(\eta>0\), gap-\(P(T^*)\) is not in
+  \(\NTIME(2^{(\log N)^{3/2-\eta}})\).
+\item[(c)] Assume \(\mathrm{coNP}\not\subseteq\mathrm{NQP}\). Then
+  gap-\(P(T^*)\) is neither coNP-hard nor PSPACE-hard under polynomial-time
+  Karp reductions.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) and (b) are the contrapositives of \cref{cor:nqp}(a) and~(b); for (b)
+we may assume \(\eta\le1/2\), and \(1-2\eta/3<1\). (c) follows from
+\cref{cor:nqp}(c), because \(\mathrm{coNP}\subseteq\mathrm{PSPACE}\), so
+PSPACE-hardness implies coNP-hardness.
+\end{proof}
+
+\paragraph{A run is essentially an optimal certificate.} Guessing a run
+decides gap-\(P(T^*)\) in nondeterministic time
+\(T^*N^{O(1)}=2^{O(\log^{3/2}N)}\) (\cref{prop:nqp-upper}). Under NSH, by
+\cref{cor:nqp-nsh}(b), no nondeterministic algorithm does much better: the
+exponent \(3/2\) cannot be lowered to \(3/2-\eta\) for any \(\eta>0\). In this
+sense a run of length \(T^*\) is essentially the shortest certificate for
+\(P\) in the worst case. The loss of \(\eta\) is the same small loss that SH
+costs everywhere. Part~(c) of \cref{cor:nqp-nsh} sharpens the remark of
+\cref{sec:P:status} that PSPACE-hardness at \(T^*\) is implausible.
+
+\paragraph{A by-product at exponential thresholds.} Without padding, the
+forced counter also gives a self-contained proof that the gap problem of
+\cref{thm:P-pspace} is coNP-hard. In \cref{sec:P}, coNP-hardness came only
+from PSPACE-hardness, and hence from the cited \cref{lem:enforcing}.
+
+\begin{corollary}\label{cor:fc-conp}
+Without using \cref{lem:enforcing}: the gap problem of \cref{thm:P-pspace}
+is coNP-hard under Karp reductions, by a reduction from CNF-UNSAT that maps
+a formula of length \(L\) to a graph on \(O(L)\) vertices.
+\end{corollary}
+
+\begin{proof}
+Apply the map in the proof of \cref{thm:P-pspace} to \((B_F,v)\), with the
+gauge already done. That proof uses only \cref{lem:lock,lem:counter,lem:amplifier,lem:fields}.
+\Cref{lem:lock} is stated for the gadget of \cref{lem:enforcing}, but its
+proof uses only that the base gadget has integer weights. The map gives
+\(5n_B+193\) vertices and the threshold \(T=2^{n_B+50}\). By \cref{prop:fc},
+unsatisfiable formulas give \(\Lambda\ge T\) and satisfiable ones give
+\(\Lambda<T/4\). The map runs in polynomial time, because the weights of
+\(B_F\) have \(O(L)\) bits (\cref{lem:fc-size}).
+\end{proof}
+
+Here only the forced counter is new. The map of \cref{thm:P-pspace} with
+its bound \(T/4\) is formalized in Lean (\cref{sec:P:status}), and the Lean
+statement allows an arbitrary integer base gadget; the forced counter
+itself is proved on paper only.
+
+\subsection{What is missing}\label{sec:nqp:missing}
+
+\Cref{thm:nqp} is not a polynomial-time reduction: it pads an instance
+whose threshold is exponential in its size, and only
+\(O(\log^{3/2}n)\) vertices of the output matter. It does not show
+\(\Cthree\)-hardness. \Cref{prop:flag} reduces \(\Cthree\)-hardness to the
+construction of one gadget. Call a language \emph{robustly FLIP-simulable}
+if there are a polynomial-time map \(x\mapsto(B_x,v_x)\) and a constant \(c\)
+such that the flag of \(B_x\) is reachable if and only if \(x\) is in the
+language, and \(\Lambda(B'_x)\le2^{c\log^{3/2}|x|}\) for every \(x\). For such a
+language one can choose \(n=|x|^{O(1)}\) that meets the conditions of
+\cref{prop:flag}, because \(T^*(n,\binom n2)\ge n^{C\sqrt{\log n}}\) and
+\(N'(n)=O(\log^{3/2}n)\); so it Karp-reduces to gap-\(P(T^*)\). We have only
+sketched this step. If every language in \(\Cthree\) were robustly
+FLIP-simulable, gap-\(P(T^*)\) would be \(\Cthree\)-complete.
+
+What is needed is a FLIP simulation of a clocked polynomial-space machine
+whose runs from \emph{all} starts are quasi-polynomially bounded. None of the
+known gadgets provides it. The Enforcing Theorem controls the runs from one
+start only. The forced counter also controls one start; on five formulas
+with at most three variables, an exhaustive search found its longest run
+from any start to be only \(2.2\) to \(2.4\) times its longest run from the
+start, which suggests a bound of the form \(c^r\) times a polynomial, but we
+have not proved any such bound. Even a robust forced counter would give only
+a reduction from the unsatisfiability of CNF formulas with
+\(\Theta(\log^{3/2}n)\) variables, not \(\Cthree\)-hardness: its register has
+\(r\) bits, not polynomially many. The obstacle we met in trying to build a
+larger register comes from the symmetry of the weights. A vertex that must
+change because a set of vertices is in some state, and must then drive the
+set out of that state, has couplings of the wrong sign for reading it. The
+forced counter gets around this with a reader (the arm switch), a heavy
+driver that copies it (the drive switch) and exact cancellation, at the
+cost of one level of the weight hierarchy per handshake. A register of
+polynomial size that is rewritten at every tick would need polynomially
+many such levels, and then bounds of the form \(c^{\text{depth}}\) are
+useless. This is a description of where the design gets stuck, not an
+impossibility result.
